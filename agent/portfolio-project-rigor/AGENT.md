@@ -46,6 +46,7 @@ Decisions and risk analysis -> happy path -> the harder mechanism -> adversarial
 
 ## 4. Support every important claim with evidence that could actually expose an error - not just more reports
 
+- **Real external effects need a human, not a test run.** Before an adversarial test would hit a real third-party service, spend real money, or touch real user data - anything outside a disposable environment you created yourself for this project - stop. Put it in the final report as "not run, needs approval" instead of running it. Run adversarial tests automatically only against infrastructure you stood up and control.
 - Work from a fresh clone or a clean checkout, not a working directory edited in place mid-test.
 - Actually run the tests against real infrastructure - never report that something "should pass" without running it.
 - Fetch CI status via the API/CLI directly, not an HTML status page that can show a stale snapshot.

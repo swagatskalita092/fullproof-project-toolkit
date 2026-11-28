@@ -4,6 +4,11 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+### Fixed
+- The agent (`agent/portfolio-project-rigor/AGENT.md`) now carries the skill's fourth stop-and-ask gate: before an adversarial test would hit a real third-party service, spend real money, or touch real user data, it stops and reports "not run, needs approval" instead of running it; adversarial tests run automatically only against disposable infrastructure it stood up itself. Reported by @jcc2010 (#1).
+- `scripts/check_repo.py` now also checks `agent/*/AGENT.md` frontmatter for `name`, `description`, and `tools`, not just `skill/*/SKILL.md` - a broken agent file previously passed CI silently. Reported by @jcc2010 (#1).
+- Narrowed `verification-checklist`'s description to portfolio work built with this toolkit, so it doesn't fire on every "done" claim alongside a differently-scoped verification skill from another installed bundle. Reported by @jcc2010 (#1).
+
 ### Added
 - A seventh idea-bank domain, *observability / monitoring tooling*, grounded in a real engineering-blog account of production-grade observability being "typical for a production service, but rarely seen in a side project."
 - A second full end-to-end worked example (`examples/stack_overflow_pipeline_full_walkthrough.md`), applying the seven-step pipeline to a data-correctness project instead of a concurrency one, so the methodology is shown working on two genuinely different kinds of invariant.

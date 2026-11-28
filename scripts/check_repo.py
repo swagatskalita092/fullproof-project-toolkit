@@ -76,6 +76,25 @@ def check_skill_frontmatter(root):
     return missing
 
 
+def check_agent_frontmatter(root):
+    missing = []
+    for f in glob.glob(os.path.join(root, "agent/*/AGENT.md")):
+        with open(f, encoding="utf-8") as fh:
+            content = fh.read()
+        m = FRONTMATTER_RE.match(content)
+        if not m:
+            missing.append((f, "no frontmatter block found"))
+            continue
+        fm = m.group(1)
+        if "name:" not in fm:
+            missing.append((f, "missing 'name' in frontmatter"))
+        if "description:" not in fm:
+            missing.append((f, "missing 'description' in frontmatter"))
+        if "tools:" not in fm:
+            missing.append((f, "missing 'tools' in frontmatter"))
+    return missing
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     ok = True
@@ -107,6 +126,15 @@ def main():
             print(f"  {f}: {reason}")
     else:
         print("[skill-frontmatter] OK - every skill has name + description")
+
+    missing_agent = check_agent_frontmatter(root)
+    if missing_agent:
+        ok = False
+        print(f"[agent-frontmatter] FAIL - {len(missing_agent)} issue(s):")
+        for f, reason in missing_agent:
+            print(f"  {f}: {reason}")
+    else:
+        print("[agent-frontmatter] OK - every agent has name + description + tools")
 
     if not ok:
         print("\nREPO CHECK FAILED")

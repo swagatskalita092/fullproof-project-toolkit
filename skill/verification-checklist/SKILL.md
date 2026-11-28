@@ -1,6 +1,6 @@
 ---
 name: verification-checklist
-description: Use before declaring any phase, feature, or claim "done" - verifies independently instead of trusting a single report, including your own.
+description: Use before declaring any phase, feature, or claim "done" in a portfolio project built with this toolkit - verifies independently instead of trusting a single report, including your own.
 ---
 
 # Verification checklist
