@@ -68,7 +68,7 @@ Nine checkpoints the agent runs you through, each backed by a doc (the full expl
 <details>
 <summary><strong>02 · Name your risks</strong> - write the invariants before you lock an architecture</summary>
 
-<br>Before any code, write down what must stay true for the project to actually be correct, and how it could plausibly fail - as a plain, falsifiable sentence. "A user from one account can never read another account's data." "Inventory is never sold below zero." If you can't state the invariant, you don't yet understand the risk you're protecting against.
+<br>Before any code, write down what must stay true for the project to actually be correct, and how it could plausibly fail - as a plain, falsifiable sentence. "A user from one account can never read another account's data." "Inventory is never sold below zero." If you can't state the invariant, you don't yet understand the risk you're protecting against. Tag each one with a severity and a likelihood, both honest judgment calls rather than invented numbers, so a rare-but-catastrophic risk doesn't silently crowd out a merely-moderate one that happens constantly.
 
 [`docs/02_name_your_risks.md`](docs/02_name_your_risks.md) · [`skill/name-your-risks`](skill/name-your-risks/SKILL.md)
 </details>
@@ -92,7 +92,7 @@ Nine checkpoints the agent runs you through, each backed by a doc (the full expl
 <details>
 <summary><strong>05 · Adversarial testing</strong> - the actual differentiator</summary>
 
-<br>Did you deliberately break it and prove what caught the breakage, with real captured output - not a claim that it "should" handle failure? Start from the invariants named in step 02, not from a testing technique. 3-6 concrete, numbered scenarios is normal; a short list that's actually run beats a long one padded for volume.
+<br>Did you deliberately break it and prove what caught the breakage, with real captured output - not a claim that it "should" handle failure? Start from the invariants named in step 02, not from a testing technique, and pick your 3-6 scenarios by severity and likelihood together, not severity alone. A short list that's actually run beats a long one padded for volume.
 
 [`docs/05_adversarial_testing.md`](docs/05_adversarial_testing.md) · [`skill/adversarial-testing`](skill/adversarial-testing/SKILL.md)
 </details>
