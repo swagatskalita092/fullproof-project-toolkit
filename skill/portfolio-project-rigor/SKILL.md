@@ -43,7 +43,7 @@ Write down the architecture and the specific tradeoffs chosen, each with the alt
 
 ## 2. Start from the risk, not the technique - then choose adversarial tests proportionate to it
 
-First identify what must stay true for the project to be correct, and how it could plausibly fail. Once the real invariants and credible failure modes are named, write a handful of concrete, numbered adversarial scenarios (3-6 is normal) before building starts, each targeting a real failure mode.
+First identify what must stay true for the project to be correct, and how it could plausibly fail, tagging each invariant with a severity (how bad if it breaks) and a likelihood (how often it would plausibly trigger), both honest judgment calls rather than invented numbers. Once the real invariants and credible failure modes are named, write a handful of concrete, numbered adversarial scenarios (3-6 is normal) before building starts, each targeting a real failure mode, chosen by severity and likelihood together so a rare-but-severe risk doesn't crowd out a merely-moderate one that happens constantly.
 
 ## 3. Build incrementally, phase by phase, each phase independently verified before moving to the next
 

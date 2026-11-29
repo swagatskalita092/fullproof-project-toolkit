@@ -12,6 +12,15 @@ Write these as plain, falsifiable sentences. If you can't state the invariant, y
 
 For each invariant, name the realistic way it actually breaks - not a contrived scenario, the boring, common one. A duplicate payment callback, a race between two requests updating the same row, a background job that captures stale state before finishing after something changed, a cache that doesn't get invalidated when the source of truth changes. These are the actual shapes bugs take in real systems, and naming them up front is what turns "I tested it" into "I tested the thing that was actually likely to go wrong."
 
+## Two axes, not one: severity and likelihood
+
+Ranking invariants by severity alone (how bad it would be if this broke) is only half the picture. A rare, catastrophic failure can crowd out a moderate one that actually happens all the time, and in a real running system the moderate-but-constant failure is often the one that matters more in practice. So tag each invariant on two separate axes, both as a plain-language judgment call, not an invented number:
+
+- **Severity:** critical / high / medium - how bad is it if this actually happens.
+- **Likelihood:** common / occasional / rare - how often would this plausibly trigger in real use, as an honest judgment call, not a fabricated statistic. A solo project rarely has the production data to justify a real percentage, so don't invent one; "common" or "rare" said plainly is more honest than a precise-looking number with nothing behind it.
+
+Test priority follows both: critical-and-common gets tested first and most thoroughly, critical-but-rare still gets tested (the cost of being wrong is too high to skip), and medium-but-common deserves a real test too, since "it happens constantly" is its own kind of serious even when no single occurrence is catastrophic. Medium-and-rare is usually the first thing to cut if the scenario list needs to stay short.
+
 ## Why this comes before the entity model
 
 An architecture designed without naming the risks first tends to bolt security/correctness on as an afterthought - a permissions check added to an endpoint that was already built assuming it wasn't needed, a cache added for performance without anyone asking what happens when the underlying data changes. Naming the risk first means the entity model gets built to serve it, not the other way around.
@@ -26,6 +35,6 @@ Next: [03 - Design decisions](03_design_decisions.md).
 
 1. Finish this sentence at least twice: "This project has failed if ______ becomes possible." Each completion is a candidate invariant.
 2. For each invariant, write the most boring, realistic way it breaks - not a movie-villain scenario. Boring and realistic is usually the actual bug.
-3. Rank the invariants by how bad it would be if they broke. You don't need adversarial tests for all of them equally - the worst ones get tested first and most thoroughly.
+3. Tag each invariant with a severity (critical/high/medium) and a likelihood (common/occasional/rare), both as honest judgment calls, not invented numbers. You don't need adversarial tests for all of them equally - critical-and-common gets tested first and most thoroughly, but don't let severity alone crowd out something that's only medium severity yet happens constantly.
 4. Only after this list exists, start sketching the entity model / architecture - and check each entity and relationship against the list: does this design make any invariant easier or harder to hold?
 5. If you can't map an architectural choice back to an invariant or a real requirement, ask why it's there before building it.

@@ -4,12 +4,14 @@ Each scenario should defend a specific invariant from risks_template.md. Keep th
 
 ## Scenario 1: [name]
 - **Invariant defended:**
+- **Severity / likelihood of the invariant (from risks_template.md):**
 - **What you'll actually do:**
 - **Expected result:**
 - **Actual result (fill in after running it for real):**
 
 ## Scenario 2: [name]
 - **Invariant defended:**
+- **Severity / likelihood of the invariant (from risks_template.md):**
 - **What you'll actually do:**
 - **Expected result:**
 - **Actual result:**

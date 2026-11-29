@@ -10,6 +10,10 @@ Don't start with "what chaos-testing technique should I use." Start from the inv
 
 3-6 concrete, numbered scenarios is normal. A short list that's actually run, with real captured output, beats a long list padded for volume or improvised after the fact. Each scenario should name which invariant it's defending, so the list reads as deliberate risk coverage, not a grab-bag of chaos for its own sake.
 
+## Pick scenarios by severity and likelihood together, not severity alone
+
+Step 02 tags each invariant with a severity (how bad if it breaks) and a likelihood (how often it would plausibly trigger). Use both when choosing which 3-6 scenarios make the list: critical-and-common invariants come first, critical-but-rare ones still make the list because the cost of being wrong is too high to skip, and medium-but-common ones deserve a real scenario too since "this happens constantly" is its own kind of serious. Don't let a severe but far-fetched scenario crowd out a more moderate one that would actually fire in real use - that's the main way a test suite ends up proving very little despite looking thorough.
+
 ## What "real captured output" means
 
 Not "I expect this would work because the code looks right." Actually run the scenario - kill the process, revoke the access, remove the safety check - against real running infrastructure, and write down what actually happened: the log lines, the database state, the HTTP response. If something surprising happens (and it often does), that's usually the most valuable part of the whole exercise.
