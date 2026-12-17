@@ -156,6 +156,7 @@ Three real excerpts in [`examples/`](examples/), annotated - not invented for th
 - **[Picking an idea, then naming risks before any code](examples/document_exchange_phase0.md)** - a real planning pass for a project that, in the end, wasn't built. An LLM-serving-gateway idea got rejected for a named reason (too common a 2026 portfolio shape to prove anything, regardless of polish), and the Phase 0 risk analysis for its replacement is shown in full.
 - **[Adversarial testing against real infrastructure](examples/flashbuy_chaos_testing.md)** - a flash-sale checkout backend needed to guarantee a duplicate message delivery never creates a duplicate downstream job. Five scenarios, run against real Docker containers, not simulated.
 - **[Documenting a real bug honestly](examples/stack_overflow_pipeline_bug.md)** - a data pipeline silently dropped every valid value for one field since the project started, because a regex rejected the real decimal format. Root cause, fix, and how it was actually found, written up in full.
+- **[Turning the agent's own evidence rule on itself](examples/adversarial-self-check/README.md)** - a deliberately fabricated 3-file project whose README claims "4 passing tests, zero failures." `AGENT.md`'s own step 4 ("never report that something 'should pass' without running it"), actually followed, catches the real, reproducible discrepancy - a real `pytest` run, real exit code, real failing test, not a description of expected behavior.
 
 ![](docs/assets/divider.svg)
 
@@ -163,7 +164,7 @@ Three real excerpts in [`examples/`](examples/), annotated - not invented for th
 
 - `docs/` - the methodology itself, one numbered file per step, each ending in a concrete "step by step, in practice" checklist.
 - `templates/` - blank, fillable versions of the working documents each step produces (risks, design decisions, adversarial tests, case study).
-- `examples/` - real excerpts from two actual projects, annotated to show the methodology in practice.
+- `examples/` - real excerpts from two actual projects, annotated to show the methodology in practice, plus a deliberately fabricated fixture used to adversarially test the agent's own evidence rule against itself.
 - `skill/` - the agent itself, as fourteen composable Claude skills: one umbrella skill (`portfolio-project-rigor`) that runs the whole thing, eight focused skills for one checkpoint at a time, one for rehearsing a project's live interview defense, one for adversarially testing an AI-powered feature specifically, and three more for routing, self-audit, and keeping the repo's own methodology consistent.
 
 ## How to use the agent
