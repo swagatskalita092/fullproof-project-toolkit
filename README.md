@@ -4,14 +4,14 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Claude Agent](https://img.shields.io/badge/claude-agent-f3772f)](skill/portfolio-project-rigor/SKILL.md)
-[![Claude Skills](https://img.shields.io/badge/claude%20skills-13-7c5cff)](skill/)
+[![Claude Skills](https://img.shields.io/badge/claude%20skills-14-7c5cff)](skill/)
 [![Docs](https://img.shields.io/badge/docs-9%20steps-informational)](docs/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427993.svg)](https://doi.org/10.5281/zenodo.24427993)
 
 **Build interview-ready projects.**
 
-This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from thirteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, and four more that route you to the right one, rehearse the live interview defense, audit a project you already have, and keep this repo's own methodology honest.
+This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from fourteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, and five more that route you to the right one, rehearse the live interview defense, test an AI-powered feature adversarially, audit a project you already have, and keep this repo's own methodology honest.
 
 It's also the actual, phase-by-phase pipeline used to build two real, independently verified engineering projects (a flash-sale checkout backend with chaos-tested concurrency, and a data pipeline with chaos-tested correctness) - not generic "how to build a good portfolio project" advice, the real thing, with real worked examples and fillable templates alongside it.
 
@@ -95,6 +95,8 @@ Nine checkpoints the agent runs you through, each backed by a doc (the full expl
 <br>Did you deliberately break it and prove what caught the breakage, with real captured output - not a claim that it "should" handle failure? Start from the invariants named in step 02, not from a testing technique, and pick your 3-6 scenarios by severity and likelihood together, not severity alone. A short list that's actually run beats a long one padded for volume.
 
 [`docs/05_adversarial_testing.md`](docs/05_adversarial_testing.md) · [`skill/adversarial-testing`](skill/adversarial-testing/SKILL.md)
+
+<br>**Also, if the project has an LLM-powered feature:** [`skill/adversarial-ai-testing`](skill/adversarial-ai-testing/SKILL.md) - the same discriminating-test discipline, applied to output risks ordinary chaos testing doesn't cover: fabricated confidence, instructions smuggled into content the model only reads, and citations that don't actually hold up.
 </details>
 
 <details>
@@ -162,7 +164,7 @@ Three real excerpts in [`examples/`](examples/), annotated - not invented for th
 - `docs/` - the methodology itself, one numbered file per step, each ending in a concrete "step by step, in practice" checklist.
 - `templates/` - blank, fillable versions of the working documents each step produces (risks, design decisions, adversarial tests, case study).
 - `examples/` - real excerpts from two actual projects, annotated to show the methodology in practice.
-- `skill/` - the agent itself, as thirteen composable Claude skills: one umbrella skill (`portfolio-project-rigor`) that runs the whole thing, eight focused skills for one checkpoint at a time, one for rehearsing a project's live interview defense, and three more for routing, self-audit, and keeping the repo's own methodology consistent.
+- `skill/` - the agent itself, as fourteen composable Claude skills: one umbrella skill (`portfolio-project-rigor`) that runs the whole thing, eight focused skills for one checkpoint at a time, one for rehearsing a project's live interview defense, one for adversarially testing an AI-powered feature specifically, and three more for routing, self-audit, and keeping the repo's own methodology consistent.
 
 ## How to use the agent
 

@@ -4,6 +4,9 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+### Added
+- A fourteenth Claude skill, `adversarial-ai-testing`: the same deliberately-broken-baseline, independently-verified discipline as `adversarial-testing`, applied specifically to LLM-powered features (generation, rewriting, RAG, document Q&A) - naming output-specific risks (fabricated confidence, instructions smuggled into content the model only reads, citations that don't actually hold up) that ordinary infra chaos testing doesn't cover. Grounded in two real, already-proven applications of this exact pattern: ClearScan's 113-check anti-fabrication guardrail layer on its AI-assisted cover-letter/rewrite features, and GroundedAsk's adversarial RAG test suite (a deliberately broken baseline engine, an independent grounding verifier, two real bugs found and fixed by actually running it). Cross-referenced from `docs/05_adversarial_testing.md`'s skill, not a replacement for it.
+
 ### Fixed
 - The agent (`agent/portfolio-project-rigor/AGENT.md`) now carries the skill's fourth stop-and-ask gate: before an adversarial test would hit a real third-party service, spend real money, or touch real user data, it stops and reports "not run, needs approval" instead of running it; adversarial tests run automatically only against disposable infrastructure it stood up itself. Reported by @jcc2010 (#1).
 - `scripts/check_repo.py` now also checks `agent/*/AGENT.md` frontmatter for `name`, `description`, and `tools`, not just `skill/*/SKILL.md` - a broken agent file previously passed CI silently. Reported by @jcc2010 (#1).
