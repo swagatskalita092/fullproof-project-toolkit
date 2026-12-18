@@ -9,6 +9,8 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427993.svg)](https://doi.org/10.5281/zenodo.24427993)
 
+**Created and maintained by [Swagat Subhash Kalita](https://github.com/swagatskalita092).** Built out of actually using this methodology to build his own interview-ready projects, then turned into something anyone can run.
+
 **Build interview-ready projects.**
 
 This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from fifteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, five more that route you to the right one, rehearse the live interview defense, test an AI-powered feature adversarially, audit a project you already have, and keep this repo's own methodology honest -- plus one more, `fullproof-autopilot`, that runs the entire pipeline autonomously: it can search for what's worth building itself, not just take an idea you already picked, and drives the whole thing end to end with three checkpoints instead of one per step.
@@ -175,6 +177,10 @@ Each `skill/<name>/SKILL.md` is self-contained - copy the folder into wherever y
 ## Why this exists
 
 A project that just "works" and a project that survives a skeptical interviewer asking "how do you know that's true" are different things. The gap between them is almost always: were the real risks named before building, was anything deliberately broken to prove it's handled, and was the result verified independently instead of just trusted. This repo exists to make that gap closeable by anyone, not just something you stumble into after building two projects the hard way.
+
+## Author
+
+[Swagat Subhash Kalita](https://github.com/swagatskalita092) - M.Sc. Informatik student, building toward Data Engineering/MLOps and LLM application roles. This toolkit came out of the discipline he built for his own portfolio projects (GroundedAsk, OpsGate, and others) and is maintained here so anyone can run the same method on theirs.
 
 ## License
 

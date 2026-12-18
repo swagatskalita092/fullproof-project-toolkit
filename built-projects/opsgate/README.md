@@ -7,7 +7,7 @@ sensitive data into its own logs, and it won't let a quality regression
 hide inside a reassuring-looking average.
 
 Built as the ops layer around an LLM system, continuing from
-[GroundedAsk](https://github.com/swagatskalista092/grounded-ask), which
+[GroundedAsk](https://github.com/swagatskalita092/grounded-ask), which
 proved a RAG engine can refuse correctly and resist prompt injection.
 OpsGate proves the surrounding infrastructure -- the part that makes an
 LLM system trustworthy to actually run in production -- can be held to the
