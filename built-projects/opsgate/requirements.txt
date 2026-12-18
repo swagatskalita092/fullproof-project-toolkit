@@ -1,0 +1,7 @@
+pytest>=8.0
+fastembed>=0.3.0
+numpy>=1.24
+# anthropic is optional, only needed for --engine claude (live validation,
+# never required for the adversarial proof -- see README.md and
+# opsgate/engines.py)
+anthropic>=0.40.0; extra == "claude"

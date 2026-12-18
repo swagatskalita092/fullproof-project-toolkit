@@ -4,14 +4,14 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Claude Agent](https://img.shields.io/badge/claude-agent-f3772f)](skill/portfolio-project-rigor/SKILL.md)
-[![Claude Skills](https://img.shields.io/badge/claude%20skills-14-7c5cff)](skill/)
+[![Claude Skills](https://img.shields.io/badge/claude%20skills-15-7c5cff)](skill/)
 [![Docs](https://img.shields.io/badge/docs-9%20steps-informational)](docs/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427993.svg)](https://doi.org/10.5281/zenodo.24427993)
 
 **Build interview-ready projects.**
 
-This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from fourteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, and five more that route you to the right one, rehearse the live interview defense, test an AI-powered feature adversarially, audit a project you already have, and keep this repo's own methodology honest.
+This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from fifteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, five more that route you to the right one, rehearse the live interview defense, test an AI-powered feature adversarially, audit a project you already have, and keep this repo's own methodology honest -- plus one more, `fullproof-autopilot`, that runs the entire pipeline autonomously: it can search for what's worth building itself, not just take an idea you already picked, and drives the whole thing end to end with three checkpoints instead of one per step.
 
 It's also the actual, phase-by-phase pipeline used to build two real, independently verified engineering projects (a flash-sale checkout backend with chaos-tested concurrency, and a data pipeline with chaos-tested correctness) - not generic "how to build a good portfolio project" advice, the real thing, with real worked examples and fillable templates alongside it.
 
@@ -165,7 +165,8 @@ Three real excerpts in [`examples/`](examples/), annotated - not invented for th
 - `docs/` - the methodology itself, one numbered file per step, each ending in a concrete "step by step, in practice" checklist.
 - `templates/` - blank, fillable versions of the working documents each step produces (risks, design decisions, adversarial tests, case study).
 - `examples/` - real excerpts from two actual projects, annotated to show the methodology in practice, plus a deliberately fabricated fixture used to adversarially test the agent's own evidence rule against itself.
-- `skill/` - the agent itself, as fourteen composable Claude skills: one umbrella skill (`portfolio-project-rigor`) that runs the whole thing, eight focused skills for one checkpoint at a time, one for rehearsing a project's live interview defense, one for adversarially testing an AI-powered feature specifically, and three more for routing, self-audit, and keeping the repo's own methodology consistent.
+- `skill/` - the agent itself, as fifteen composable Claude skills: one umbrella skill (`portfolio-project-rigor`) that runs the whole thing, eight focused skills for one checkpoint at a time, one for rehearsing a project's live interview defense, one for adversarially testing an AI-powered feature specifically, three more for routing, self-audit, and keeping the repo's own methodology consistent, and `fullproof-autopilot` for running the whole pipeline autonomously, idea-sourcing included.
+- `built-projects/` - real, working projects built autonomously by `fullproof-autopilot`, kept in this same repo rather than scattered across separate ones, so installing this one repo gets you the methodology, the skills, and real finished examples together. Starts with [`built-projects/opsgate/`](built-projects/opsgate/), an LLM gateway proving cache correctness, PII-safe tracing, and eval-gate honesty.
 
 ## How to use the agent
 
