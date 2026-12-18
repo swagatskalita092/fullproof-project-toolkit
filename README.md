@@ -9,8 +9,6 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427993.svg)](https://doi.org/10.5281/zenodo.24427993)
 
-**Created and maintained by [Swagat Subhash Kalita](https://github.com/swagatskalita092).** Built out of actually using this methodology to build his own interview-ready projects, then turned into something anyone can run.
-
 ## Stop writing "I built X." Prove it instead.
 
 This isn't advice you're trusting yourself to follow. It's a Claude agent that runs your project through nine real checkpoints - names the real risks before you write code, deliberately breaks what you built, verifies the result independently - and won't let you call anything "done" until it actually holds. Fifteen composable skills deep, one of which, `fullproof-autopilot`, can pick the project itself, design it, build it, break it, and push it with almost no hand-holding from you.
