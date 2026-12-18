@@ -11,13 +11,18 @@
 
 **Created and maintained by [Swagat Subhash Kalita](https://github.com/swagatskalita092).** Built out of actually using this methodology to build his own interview-ready projects, then turned into something anyone can run.
 
-**Build interview-ready projects.**
+## Stop writing "I built X." Prove it instead.
 
-This is a Claude agent, not just a checklist you're supposed to follow on your own discipline. Point it at an idea or an existing project and it runs you through nine checkpoints - name the real risks, break what you built on purpose, verify it independently - before it will let you call anything "done." It's built from fifteen composable Claude skills: one umbrella skill that runs the whole agent as a single import, eight that cover one checkpoint at a time, five more that route you to the right one, rehearse the live interview defense, test an AI-powered feature adversarially, audit a project you already have, and keep this repo's own methodology honest -- plus one more, `fullproof-autopilot`, that runs the entire pipeline autonomously: it can search for what's worth building itself, not just take an idea you already picked, and drives the whole thing end to end with three checkpoints instead of one per step.
+This isn't advice you're trusting yourself to follow. It's a Claude agent that runs your project through nine real checkpoints - names the real risks before you write code, deliberately breaks what you built, verifies the result independently - and won't let you call anything "done" until it actually holds. Fifteen composable skills deep, one of which, `fullproof-autopilot`, can pick the project itself, design it, build it, break it, and push it with almost no hand-holding from you.
 
-It's also the actual, phase-by-phase pipeline used to build two real, independently verified engineering projects (a flash-sale checkout backend with chaos-tested concurrency, and a data pipeline with chaos-tested correctness) - not generic "how to build a good portfolio project" advice, the real thing, with real worked examples and fillable templates alongside it.
+It isn't theory, and it isn't a template repo you fill in on faith. Two real, independently verified projects in this repo were built end to end by this exact pipeline, and both are here to inspect, not just claimed:
 
-The point of a portfolio project isn't that it works. It's that every claim about it is something that was actually proven, not asserted. That's the bar this repo is trying to get you to.
+- **[OpsGate](built-projects/opsgate/)** - an LLM gateway whose semantic cache is calibrated and proven never to false-hit, whose PII redaction is verified by scanning the raw trace store directly rather than trusting its own return value, and whose eval gate catches a broken self-report the same way a skeptical reviewer would.
+- **[Leaseward](built-projects/leaseward/)** - a multi-tenant backend proving a permission check can't race its own revocation under real concurrent attack, that a buggy handler still can't leak another tenant's data because the database enforces it a second time, and that the audit trail can't silently lose an entry.
+
+Every invariant in both ships with the broken version sitting right next to the real one, so the test suite has to prove it can actually tell them apart - not just that the real one "works."
+
+**Most portfolio-project content on the internet is a blog post telling you to build a to-do app with auth.** This is the opposite of that: a working agent, with real receipts, that forces the one thing that actually gets a project past a skeptical interviewer - proof, not a demo.
 
 ![](docs/assets/divider.svg)
 
@@ -176,7 +181,7 @@ Each `skill/<name>/SKILL.md` is self-contained - copy the folder into wherever y
 
 ## Why this exists
 
-A project that just "works" and a project that survives a skeptical interviewer asking "how do you know that's true" are different things. The gap between them is almost always: were the real risks named before building, was anything deliberately broken to prove it's handled, and was the result verified independently instead of just trusted. This repo exists to make that gap closeable by anyone, not just something you stumble into after building two projects the hard way.
+A project that just "works" and a project that survives a skeptical interviewer asking "how do you know that's true" are different things. The gap between them is almost always: were the real risks named before building, was anything deliberately broken to prove it's handled, and was the result verified independently instead of just trusted. Most people only learn that gap exists the hard way, in the interview, after it's too late to fix. This repo exists to close it ahead of time - and to prove, with two real finished projects, that the method actually works before it asks you to trust it.
 
 ## Author
 
