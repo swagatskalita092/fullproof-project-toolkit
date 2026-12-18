@@ -15,8 +15,8 @@ This isn't advice you're trusting yourself to follow. It's a Claude agent that r
 
 It isn't theory, and it isn't a template repo you fill in on faith. Two real, independently verified projects in this repo were built end to end by this exact pipeline, and both are here to inspect, not just claimed:
 
-- **[OpsGate](built-projects/opsgate/)** - an LLM gateway whose semantic cache is calibrated and proven never to false-hit, whose PII redaction is verified by scanning the raw trace store directly rather than trusting its own return value, and whose eval gate catches a broken self-report the same way a skeptical reviewer would.
-- **[Leaseward](built-projects/leaseward/)** - a multi-tenant backend proving a permission check can't race its own revocation under real concurrent attack, that a buggy handler still can't leak another tenant's data because the database enforces it a second time, and that the audit trail can't silently lose an entry.
+- **[OpsGate](built-projects/opsgate/)** - an LLM gateway whose semantic cache is calibrated and proven never to false-hit, whose PII redaction is verified by scanning the raw trace store directly rather than trusting its own return value, and whose eval gate catches a broken self-report the same way a skeptical reviewer would. 11 adversarial tests, all passing, no API key required to run them.
+- **[Leaseward](built-projects/leaseward/)** - a multi-tenant backend proving a permission check can't race its own revocation under real concurrent attack, that a buggy handler still can't leak another tenant's data because Postgres Row-Level Security enforces it a second time, and that the hash-chained audit trail can't silently lose an entry. 22 tests across all four invariants plus a fifth robustness pass.
 
 Every invariant in both ships with the broken version sitting right next to the real one, so the test suite has to prove it can actually tell them apart - not just that the real one "works."
 
