@@ -188,7 +188,7 @@ A project that just "works" and a project that survives a skeptical interviewer 
 
 ## Author
 
-[Swagat Subhash Kalita](https://github.com/swagatskalita092) - M.Sc. Informatik student, building toward Data Engineering/MLOps and LLM application roles. This toolkit came out of the discipline he built for his own portfolio projects (GroundedAsk, OpsGate, and others) and is maintained here so anyone can run the same method on theirs.
+[Swagat Subhash Kalita](https://github.com/swagatskalita092)
 
 ## License
 
