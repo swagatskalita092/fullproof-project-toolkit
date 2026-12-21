@@ -7,7 +7,12 @@
 [![Claude Skills](https://img.shields.io/badge/claude%20skills-15-7c5cff)](skill/)
 [![Docs](https://img.shields.io/badge/docs-9%20steps-informational)](docs/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427993.svg)](https://doi.org/10.5281/zenodo.24427993)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427992.svg)](https://doi.org/10.5281/zenodo.24427992)
+
+<p align="center">
+  <a href="docs/assets/fullproof-autopilot.mp4"><img src="docs/assets/fullproof-autopilot-poster.jpg" alt="Watch the 30-second fullproof-autopilot intro" width="720"></a>
+  <br><sub>30 seconds: what <code>fullproof-autopilot</code> does, from the first question to a documented, adversarially tested project.</sub>
+</p>
 
 ## Stop writing "I built X." Prove it instead.
 
