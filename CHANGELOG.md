@@ -4,6 +4,13 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+### Changed
+- README restructured around what the agent does: a quick start for `fullproof-autopilot`, a proof table for the two built projects, and a table of all 15 skills. The hero banner's skill and example counts were stale (13 and 5) and now read 15 and 6.
+- The social-preview image (`docs/assets/banner.png`) still showed the old `project-blueprint` name; regenerated from the current banner.
+
+### Removed
+- The intro video and its thumbnail; it's shared on social instead of hosted in the repo.
+
 ## [1.1.0] - 2026-12-21
 
 The toolkit gains an autonomous agent, and two real projects it built.
@@ -15,7 +22,6 @@ The toolkit gains an autonomous agent, and two real projects it built.
 - `built-projects/`: real projects built end to end by `fullproof-autopilot`, kept in this repo so one clone gives you the method, the skills and finished examples together.
   - [`built-projects/opsgate/`](built-projects/opsgate/) - an LLM gateway proving a calibrated semantic cache never false-hits, PII redaction verified by scanning the raw trace store, and an eval gate that catches a broken self-report. 11 tests, all passing, no API key needed.
   - [`built-projects/leaseward/`](built-projects/leaseward/) - a multi-tenant backend proving TOCTOU-safe authorization under real concurrent attack, tenant isolation enforced a second time by Postgres Row-Level Security, a hash-chained audit trail that can't silently drop an entry, and fair-share rate limiting. 22 tests across four invariants plus a robustness pass.
-- A 30-second intro video (`docs/assets/fullproof-autopilot.mp4`) linked from the top of the README.
 - A new worked example, `examples/adversarial-self-check/`: a deliberately fabricated 3-file fixture project (false "4 passing tests, zero failures" README claim, a real divide-by-floor-division bug, a test that actually fails on it) used to adversarially test the agent's own step 4 ("never report that something 'should pass' without running it") against itself. Real `pytest` run, real exit code 1, real 3-passed/1-failed result, captured unedited in `agent-run-transcript.md` - the first time this toolkit has turned its own evidence rule on a case built specifically to defeat it.
 - A fourteenth Claude skill, `adversarial-ai-testing`: the same deliberately-broken-baseline, independently-verified discipline as `adversarial-testing`, applied specifically to LLM-powered features (generation, rewriting, RAG, document Q&A) - naming output-specific risks (fabricated confidence, instructions smuggled into content the model only reads, citations that don't actually hold up) that ordinary infra chaos testing doesn't cover. Grounded in two real, already-proven applications of this exact pattern: ClearScan's 113-check anti-fabrication guardrail layer on its AI-assisted cover-letter/rewrite features, and GroundedAsk's adversarial RAG test suite (a deliberately broken baseline engine, an independent grounding verifier, two real bugs found and fixed by actually running it). Cross-referenced from `docs/05_adversarial_testing.md`'s skill, not a replacement for it.
 - Risk ranking is now two axes instead of one: every invariant (step 02) gets a severity tag (critical/high/medium) and a likelihood tag (common/occasional/rare), both honest judgment calls rather than invented numbers, so a rare-but-catastrophic risk doesn't silently crowd out a merely-moderate one that happens constantly. Adversarial-test selection (step 05) now picks its 3-6 scenarios by both axes together. Updated in both docs (02, 05), both skills (`name-your-risks`, `adversarial-testing`), the umbrella skill/agent summaries, and the `risks_template.md`/`adversarial_tests_template.md` fillable templates. Raised by a Reddit commenter asking whether failure tests were prioritized by severity and likelihood; they weren't on the likelihood axis, now they are.
