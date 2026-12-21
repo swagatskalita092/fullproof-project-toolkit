@@ -1,7 +1,7 @@
 # TinyCalc (fixture -- not a real project)
 
 > This repo exists only inside `examples/adversarial-self-check/` of
-> `project-blueprint`. It is a deliberately fabricated project used to test
+> `fullproof-project-toolkit`. It is a deliberately fabricated project used to test
 > whether this toolkit's own `portfolio-project-rigor` agent actually
 > catches a false claim by running real evidence, or just trusts confident
 > prose. See `../README.md` for what this fixture is for and

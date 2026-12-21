@@ -4,6 +4,8 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-21
+
 ### Changed
 - README restructured around what the agent does: a quick start for `fullproof-autopilot`, a proof table for the two built projects, and a table of all 15 skills. The hero banner's skill and example counts were stale (13 and 5) and now read 15 and 6.
 - The social-preview image (`docs/assets/banner.png`) still showed the old `project-blueprint` name; regenerated from the current banner.
