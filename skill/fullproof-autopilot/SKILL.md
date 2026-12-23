@@ -7,7 +7,7 @@ description: Use when the user wants a new portfolio project built autonomously 
 
 This skill is the autonomous counterpart to the Fullproof Project Toolkit's `portfolio-project-rigor` orchestrator skill. That skill assumes a human (or Claude, session by session) manually driving each phase and a project already chosen. This skill removes both assumptions: it can pick the project itself, and it drives the whole pipeline with only three real checkpoints, not one per step.
 
-The deliverable every run produces is a real, working, adversarially-tested, honestly-documented, git-pushed project -- not a plan, not a mockup, not a set of docs describing a project that doesn't exist yet. (Two real examples built this way: GroundedAsk, a RAG system proven to never answer ungrounded or obey injected instructions, and OpsGate, an LLM gateway proving cache correctness, PII-safe tracing, and eval-gate honesty -- see `built-projects/` in this repo for a finished one in full.)
+The deliverable every run produces is a real, working, adversarially-tested, honestly-documented, git-pushed project -- not a plan, not a mockup, not a set of docs describing a project that doesn't exist yet. (Two real examples built this way: OpsGate, an LLM gateway proving cache correctness, PII-safe tracing, and eval-gate honesty, and Leaseward, a multi-tenant backend proving revocation-safe permission checks, tenant isolation, and a tamper-evident audit log -- see `built-projects/` in this repo for both in full.)
 
 ## Before anything else: load context
 
