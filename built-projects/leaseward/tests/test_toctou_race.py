@@ -18,11 +18,18 @@ must show LeaseAuthorizer correctly blocking it.
 import threading
 import time
 
-from leaseward.authz import BrokenAuthz, LeaseAuthorizer, PermissionStore
+import pytest
+
+from leaseward import authz as authz_module
+from leaseward import tenancy
+from leaseward.authz import LeaseAuthorizer, PermissionStore
+from leaseward.baselines import BrokenAuthz
 
 TENANT = "tenant-a"
 USER = "user-1"
 PERM = "delete_invoice"
+
+pytestmark = pytest.mark.usefixtures("fresh_schema")
 
 
 def test_broken_authz_lets_revoked_action_through_sequenced():
@@ -47,14 +54,14 @@ def test_broken_authz_lets_revoked_action_through_sequenced():
 def test_lease_authorizer_blocks_revoked_action_sequenced():
     store = PermissionStore()
     store.grant(TENANT, USER, PERM)
-    authz = LeaseAuthorizer(store)
+    authz = LeaseAuthorizer()
 
     lease = authz.check_and_lease(TENANT, USER, PERM)
     assert lease is not None
 
     # Same race window: revoke lands after the lease was issued, before
     # it's consumed.
-    store.revoke(TENANT, USER, PERM, authorizer=authz)
+    store.revoke(TENANT, USER, PERM)
 
     allowed = authz.consume(lease)
     assert allowed is False, "a lease must be invalidated by a revoke that happens before it's consumed"
@@ -70,7 +77,7 @@ def test_lease_authorizer_blocks_revoke_during_real_concurrent_consume():
     """
     store = PermissionStore()
     store.grant(TENANT, USER, PERM)
-    authz = LeaseAuthorizer(store)
+    authz = LeaseAuthorizer()
     lease = authz.check_and_lease(TENANT, USER, PERM)
     assert lease is not None
 
@@ -92,7 +99,7 @@ def test_lease_authorizer_blocks_revoke_during_real_concurrent_consume():
 
     def revoker_thread():
         revoke_fired.wait(timeout=2.0)
-        store.revoke(TENANT, USER, PERM, authorizer=authz)
+        store.revoke(TENANT, USER, PERM)
         consume_may_finish.set()
 
     t1 = threading.Thread(target=consumer_thread)
@@ -130,3 +137,44 @@ def test_broken_authz_naive_concurrency_race_actually_happens():
     performed = broken.act_on_cached_decision(decision)
     assert performed is True, "cached decision survives a concurrent revoke in the broken baseline -- that's the bug"
     assert store.is_granted_unsafe(TENANT, USER, PERM) is False, "permission really was revoked by the time the action ran"
+
+
+def test_revoke_waits_for_a_lease_that_is_not_committed_yet():
+    """The race a database adds. A lease is being issued, but its transaction
+    is still open, so a revoke running now cannot see it. Without the FOR
+    SHARE lock the revoke would finish first and the lease would stay valid.
+    """
+    store = PermissionStore()
+    store.grant(TENANT, USER, PERM)
+    revoked = threading.Event()
+
+    def revoker():
+        store.revoke(TENANT, USER, PERM)
+        revoked.set()
+
+    t = threading.Thread(target=revoker)
+    with tenancy.connect_as_tenant(TENANT) as conn:
+        lease = authz_module.issue_lease(conn, TENANT, USER, PERM)
+        t.start()
+        assert not revoked.wait(timeout=0.5), "the revoke must wait while a lease is being issued"
+    t.join(timeout=5.0)
+    assert revoked.is_set()
+    assert LeaseAuthorizer().consume(lease) is False
+
+
+def test_only_one_of_many_parallel_uses_of_a_lease_wins():
+    store = PermissionStore()
+    store.grant(TENANT, USER, PERM)
+    authz = LeaseAuthorizer()
+    lease = authz.check_and_lease(TENANT, USER, PERM)
+    barrier = threading.Barrier(8)
+    results = []
+
+    def use():
+        barrier.wait()
+        results.append(authz.consume(lease))
+
+    threads = [threading.Thread(target=use) for _ in range(8)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert sorted(results) == [False] * 7 + [True]

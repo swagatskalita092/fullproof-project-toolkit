@@ -1,159 +1,208 @@
-"""Tamper-evident audit logging (R3 in RISKS.md).
+"""Tamper-evident audit log in Postgres (R3 in RISKS.md).
 
-The failure mode this guards against: a logger that silently drops a
-record under a write failure, leaving no trace that anything is missing --
-the audit trail looks complete and clean right up until someone needs it
-and discovers a gap nobody could have detected from the log alone.
+Three things work together:
 
-`AuditLog` hash-chains every record to the previous one. Integrity is
-checked by `recompute_audit_integrity()`, which re-derives the chain from
-the stored records and flags any break -- it never trusts the logger's own
-"the write succeeded" return value, the same principle GroundedAsk and
-OpsGate apply to their own self-reports, applied here to audit writes.
+1. Every record is chained to the one before it with HMAC-SHA256. The key
+   comes from the environment and is never stored in the database, so someone
+   who can only write to the database cannot recompute the chain.
+2. A per-tenant lock is held while a record is appended, so parallel requests
+   cannot take the same place in the chain.
+3. After each commit, the newest hash is also written to an anchor file
+   outside the database. Without it, deleting the newest records would leave
+   a shorter chain that still looks perfect.
 
-`BrokenAuditLog` is the deliberately-broken baseline: it appends records
-with no chaining, and under a simulated write failure it just... doesn't
-write the record, and reports success anyway (exactly how an under-tested
-logger behaves when, say, a `try/except: pass` swallows the real error).
+The record is written in the same transaction as the change it describes, so
+a permission cannot change without a record of it.
+
+This detects tampering, it does not prevent it. Someone who holds the key, or
+who can change both the database and the anchor file, can still hide it.
 """
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
-import time
-from dataclasses import dataclass, field
+import os
+import threading
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from . import tenancy
+
+GENESIS = "GENESIS"
+MIN_KEY_LENGTH = 32
+COLUMNS = "seq, tenant_id, actor, event, user_id, permission, created_at, prev_hash, record_hash"
 
 
-@dataclass
+class AnchorError(RuntimeError):
+    """The database committed, but the anchor file could not be written."""
+
+
+def audit_key() -> bytes:
+    key = os.environ.get("LEASEWARD_AUDIT_KEY", "")
+    if len(key) < MIN_KEY_LENGTH:
+        raise RuntimeError(f"set LEASEWARD_AUDIT_KEY to a random value of at least {MIN_KEY_LENGTH} characters")
+    return key.encode()
+
+
+def _mac(purpose: str, payload: dict) -> str:
+    message = purpose + "\n" + json.dumps(payload, sort_keys=True)
+    return hmac.new(audit_key(), message.encode(), hashlib.sha256).hexdigest()
+
+
+@dataclass(frozen=True)
 class AuditRecord:
     seq: int
     tenant_id: str
-    user_id: str
+    actor: str  # who made the request
+    event: str  # grant, revoke, allow, deny or admin_denied
+    user_id: str  # whose permission it is about
     permission: str
-    decision: str  # "grant" or "deny"
-    timestamp: float
+    created_at: str
     prev_hash: str
-    record_hash: str = field(default="")
+    record_hash: str = ""
 
     def compute_hash(self) -> str:
-        payload = json.dumps(
-            {
-                "seq": self.seq,
-                "tenant_id": self.tenant_id,
-                "user_id": self.user_id,
-                "permission": self.permission,
-                "decision": self.decision,
-                "timestamp": self.timestamp,
-                "prev_hash": self.prev_hash,
-            },
-            sort_keys=True,
-        ).encode("utf-8")
-        return hashlib.sha256(payload).hexdigest()
+        return _mac("record", {k: v for k, v in self.__dict__.items() if k != "record_hash"})
 
 
-class WriteFailureInjector:
-    """Test-only hook: a callable that, when set to fire, simulates a
-    storage write failure for the next append. Production code never
-    installs one of these -- it exists so the adversarial test can force
-    the exact failure condition each implementation is supposed to handle
-    (or, for the broken baseline, fails to handle)."""
+# --- the second place -------------------------------------------------------
 
-    def __init__(self) -> None:
-        self.fire_next = False
-
-    def maybe_fail(self) -> None:
-        if self.fire_next:
-            self.fire_next = False
-            raise IOError("simulated storage write failure")
+_anchor_lock = threading.Lock()
 
 
-class AuditLog:
-    """Real implementation: hash-chained, and a failed write is retried
-    until it durably succeeds rather than being silently swallowed."""
-
-    def __init__(self, injector: WriteFailureInjector | None = None, max_retries: int = 3) -> None:
-        self._records: list[AuditRecord] = []
-        self._injector = injector or WriteFailureInjector()
-        self._max_retries = max_retries
-
-    def append(self, tenant_id: str, user_id: str, permission: str, decision: str) -> AuditRecord:
-        prev_hash = self._records[-1].record_hash if self._records else "GENESIS"
-        record = AuditRecord(
-            seq=len(self._records),
-            tenant_id=tenant_id,
-            user_id=user_id,
-            permission=permission,
-            decision=decision,
-            timestamp=time.time(),
-            prev_hash=prev_hash,
-        )
-        record.record_hash = record.compute_hash()
-
-        last_error: Exception | None = None
-        for _attempt in range(self._max_retries):
-            try:
-                self._injector.maybe_fail()
-                self._records.append(record)
-                return record
-            except IOError as exc:
-                last_error = exc
-                continue
-        raise RuntimeError(f"audit write failed after {self._max_retries} retries") from last_error
-
-    @property
-    def records(self) -> list[AuditRecord]:
-        return list(self._records)
+def anchor_path() -> str:
+    return os.environ.get("LEASEWARD_ANCHOR_PATH", "leaseward-anchors.jsonl")
 
 
-class BrokenAuditLog:
-    """Deliberately-broken baseline: no chaining, and a write failure is
-    swallowed -- the record is simply dropped with no error surfaced and
-    no trace left behind."""
+def write_anchor(record: AuditRecord) -> None:
+    entry = {"tenant_id": record.tenant_id, "seq": record.seq, "hash": record.record_hash}
+    line = json.dumps({**entry, "mac": _mac("anchor", entry)}) + "\n"
+    try:
+        with _anchor_lock, open(anchor_path(), "a", encoding="utf-8") as f:
+            f.write(line)
+            f.flush()
+            os.fsync(f.fileno())
+    except OSError as exc:
+        raise AnchorError(f"audit anchor could not be written: {exc}") from exc
 
-    def __init__(self, injector: WriteFailureInjector | None = None) -> None:
-        self._records: list[dict] = []
-        self._injector = injector or WriteFailureInjector()
 
-    def append(self, tenant_id: str, user_id: str, permission: str, decision: str) -> None:
+def read_anchors(tenant_id: str) -> tuple[list[dict], str | None]:
+    """All anchors of one tenant, or a reason why the file cannot be trusted."""
+    anchors = []
+    try:
+        with open(anchor_path(), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return [], None
+    for number, line in enumerate(lines, 1):
         try:
-            self._injector.maybe_fail()
-        except IOError:
-            return  # the bug: swallow the failure, drop the record, report nothing
-        self._records.append(
-            {
-                "tenant_id": tenant_id,
-                "user_id": user_id,
-                "permission": permission,
-                "decision": decision,
-            }
-        )
-
-    @property
-    def records(self) -> list[dict]:
-        return list(self._records)
+            data = json.loads(line)
+            entry = {k: data[k] for k in ("tenant_id", "seq", "hash")}
+            valid = hmac.compare_digest(str(data["mac"]), _mac("anchor", entry))
+        except (ValueError, KeyError, TypeError):
+            valid = False
+        if not valid:
+            return [], f"anchor file line {number} is damaged or was not written by this service"
+        if entry["tenant_id"] == tenant_id:
+            anchors.append(entry)
+    return anchors, None
 
 
-def recompute_audit_integrity(records: list[AuditRecord]) -> tuple[bool, str | None]:
-    """Independently re-derive the hash chain from the stored records and
-    report whether it's intact. Returns (is_intact, reason_if_not).
+# --- writing ----------------------------------------------------------------
 
-    This is the one function in this module that must never be trusted to
-    itself be the thing that wrote the records -- it only ever reads.
+
+class AuditedTransaction:
+    def __init__(self, conn, tenant_id: str) -> None:
+        self.conn = conn
+        self.tenant_id = tenant_id
+        self.newest: AuditRecord | None = None
+
+    def log(self, actor: str, event: str, user_id: str, permission: str) -> AuditRecord:
+        with self.conn.cursor() as cur:
+            # Held until commit: one writer per tenant at a time.
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended('audit:' || %s, 0))", (self.tenant_id,))
+            cur.execute("SELECT seq, record_hash FROM audit_log ORDER BY seq DESC LIMIT 1")
+            tail = cur.fetchone()
+            fields = dict(
+                seq=tail[0] + 1 if tail else 0,
+                tenant_id=self.tenant_id,
+                actor=actor,
+                event=event,
+                user_id=user_id,
+                permission=permission,
+                created_at=datetime.now(timezone.utc).isoformat(),
+                prev_hash=tail[1] if tail else GENESIS,
+            )
+            record = AuditRecord(**fields, record_hash=AuditRecord(**fields).compute_hash())
+            cur.execute(
+                f"INSERT INTO audit_log ({COLUMNS}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                tuple(record.__dict__[c] for c in COLUMNS.split(", ")),
+            )
+        self.newest = record
+        return record
+
+
+@contextmanager
+def audited_transaction(tenant_id: str):
+    """Commit the change and its record together, then write the anchor.
+
+    Any error before the commit undoes both. If only the anchor fails,
+    AnchorError is raised and the caller must not let the action happen.
     """
-    if not records:
-        return True, None
-    expected_prev = "GENESIS"
-    for record in records:
-        if record.prev_hash != expected_prev:
-            return False, f"record seq={record.seq} has prev_hash={record.prev_hash!r}, expected {expected_prev!r}"
-        if record.compute_hash() != record.record_hash:
-            return False, f"record seq={record.seq} hash does not match its own contents (tampered or corrupted)"
-        expected_prev = record.record_hash
-    # A gap in the seq numbers themselves (a record missing wholesale, not
-    # just tampered) would still chain correctly if the writer never
-    # recorded it -- so also check seq is a dense 0..n-1 run.
-    seqs = [r.seq for r in records]
-    if seqs != list(range(len(records))):
-        return False, f"sequence numbers are not contiguous: {seqs}"
-    return True, None
+    with tenancy.connect_as_tenant(tenant_id) as conn:
+        tx = AuditedTransaction(conn, tenant_id)
+        yield tx
+    if tx.newest is not None:
+        write_anchor(tx.newest)
+
+
+# --- checking ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AuditReport:
+    intact: bool
+    reason: str | None
+    records: int
+    unanchored: int  # newest records with no copy outside the database yet
+
+
+def read_records(tenant_id: str) -> list[AuditRecord]:
+    with tenancy.connect_as_tenant(tenant_id) as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT {COLUMNS} FROM audit_log ORDER BY seq")
+        return [AuditRecord(*row) for row in cur.fetchall()]
+
+
+def verify(tenant_id: str) -> AuditReport:
+    # Anchors first: each one was written after its record was committed, so
+    # every anchor read here must have a record in the later database read.
+    anchors, problem = read_anchors(tenant_id)
+    records = read_records(tenant_id)
+    newest_anchor = max((a["seq"] for a in anchors), default=-1)
+    unanchored = sum(r.seq > newest_anchor for r in records)
+
+    def report(reason: str | None) -> AuditReport:
+        return AuditReport(reason is None, reason, len(records), unanchored)
+
+    if problem:
+        return report(problem)
+    prev = GENESIS
+    for expected_seq, record in enumerate(records):
+        if record.seq != expected_seq:
+            return report(f"record {expected_seq} is missing")
+        if record.prev_hash != prev:
+            return report(f"record {record.seq} does not follow the record before it")
+        if not hmac.compare_digest(record.compute_hash(), record.record_hash):
+            return report(f"record {record.seq} was changed")
+        prev = record.record_hash
+    if records and not anchors:
+        return report("there are records but no anchors, so deleted records could not be noticed")
+    for anchor in anchors:
+        if anchor["seq"] >= len(records):
+            return report(f"the newest records are missing: record {anchor['seq']} was anchored but is gone")
+        if records[anchor["seq"]].record_hash != anchor["hash"]:
+            return report(f"record {anchor['seq']} is not the one that was anchored")
+    return report(None)

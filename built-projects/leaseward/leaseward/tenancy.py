@@ -18,7 +18,50 @@ import psycopg2
 
 DSN = os.environ.get("LEASEWARD_DSN", "dbname=leaseward user=leaseward password=leaseward_test_pw host=localhost")
 
-SCHEMA_SQL = """
+# The tables the API uses. Safe to run again: it never drops data.
+CORE_SQL = """
+CREATE TABLE IF NOT EXISTS users (
+    tenant_id TEXT NOT NULL CHECK (tenant_id <> ''),
+    user_id TEXT NOT NULL CHECK (user_id <> ''),
+    role TEXT NOT NULL CHECK (role IN ('admin', 'member')),
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS permissions (
+    tenant_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    permission TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, user_id, permission)
+);
+CREATE TABLE IF NOT EXISTS leases (
+    lease_id UUID PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    permission TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    consumed BOOLEAN NOT NULL DEFAULT false,
+    cancelled BOOLEAN NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS audit_log (
+    tenant_id TEXT NOT NULL,
+    seq BIGINT NOT NULL,
+    actor TEXT NOT NULL,
+    event TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    permission TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, seq)
+);
+"""
+
+# `users` is not in this list: a token has to be looked up before the tenant
+# is known.
+TENANT_TABLES = ("permissions", "leases", "audit_log")
+
+DEMO_SQL = """
 DROP TABLE IF EXISTS documents;
 CREATE TABLE documents (
     id SERIAL PRIMARY KEY,
@@ -50,15 +93,46 @@ CREATE TABLE documents_unprotected (
 """
 
 
-def reset_schema() -> None:
-    """Rebuild the demo table + RLS policy from scratch. Uses a superuser-
-    style connection (table owner) since DDL and policy creation aren't
-    things the app's own tenant-scoped role should be doing at runtime."""
+@contextmanager
+def connect():
+    """One transaction with no tenant set. Tenant tables look empty from here."""
     conn = psycopg2.connect(DSN)
-    conn.autocommit = True
-    with conn.cursor() as cur:
-        cur.execute(SCHEMA_SQL)
-    conn.close()
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def check_role() -> None:
+    """Superusers and BYPASSRLS roles skip Row-Level Security, even FORCE."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user")
+        if cur.fetchone()[0]:
+            raise RuntimeError("the database user skips Row-Level Security; use a normal role")
+
+
+def init_schema() -> None:
+    """Create what is missing. Existing data stays."""
+    check_role()
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(CORE_SQL)
+        for table in TENANT_TABLES:
+            cur.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+            cur.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
+            cur.execute(f"DROP POLICY IF EXISTS tenant_isolation ON {table}")
+            cur.execute(
+                f"CREATE POLICY tenant_isolation ON {table} "
+                "USING (tenant_id = current_setting('app.current_tenant', true))"
+            )
+
+
+def reset_schema() -> None:
+    """For tests only: DELETES everything and rebuilds it."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DROP TABLE IF EXISTS users, permissions, leases, audit_log")
+        cur.execute(DEMO_SQL)
+    init_schema()
 
 
 @contextmanager
@@ -67,6 +141,8 @@ def connect_as_tenant(tenant_id: str):
     context manager. Every query run through this connection is subject
     to the RLS policy keyed on app.current_tenant -- including a query
     that forgets to filter by tenant_id itself."""
+    if not tenant_id:
+        raise ValueError("tenant must not be empty")
     conn = psycopg2.connect(DSN)
     try:
         with conn.cursor() as cur:

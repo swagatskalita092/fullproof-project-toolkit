@@ -2,7 +2,7 @@
 that forgot its own tenant filter -- enforced a second time at the
 database layer via Postgres Row-Level Security, independent of app code.
 
-Requires a real local Postgres instance (see conftest.py / README for
+Requires a real local Postgres instance (see README for
 setup). This is deliberately run against the real database, not mocked --
 RLS is a database-level guarantee and the whole point is proving it holds
 against the database itself, not against a Python stand-in for it.
@@ -17,8 +17,7 @@ TENANT_B = "tenant-b"
 
 
 @pytest.fixture(autouse=True)
-def fresh_schema():
-    tenancy.reset_schema()
+def documents(fresh_schema):
     tenancy.seed_document(TENANT_A, "user-a1", "Tenant A's invoice", "confidential-a")
     tenancy.seed_document(TENANT_B, "user-b1", "Tenant B's invoice", "confidential-b")
     yield
@@ -84,3 +83,23 @@ def test_connection_with_no_tenant_context_sees_nothing_not_everything():
         conn.close()
 
     assert rows == [], "an unscoped connection must see zero rows, not a cross-tenant leak"
+
+
+@pytest.mark.parametrize("table", tenancy.TENANT_TABLES)
+def test_the_tables_the_api_uses_are_protected_too(table):
+    """RLS first covered only the demo table above, which the API never
+    touched. A query without a tenant filter must be safe on the real ones."""
+    from leaseward import auditlog, authz
+
+    for tenant in (TENANT_A, TENANT_B):
+        with auditlog.audited_transaction(tenant) as tx:
+            authz.grant(tx.conn, tenant, "user", "door-1")
+            authz.issue_lease(tx.conn, tenant, "user", "door-1")
+            tx.log("admin", "grant", "user", "door-1")
+
+    with tenancy.connect_as_tenant(TENANT_A) as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT tenant_id FROM {table}")
+        assert cur.fetchall() == [(TENANT_A,)]
+    with tenancy.connect() as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT tenant_id FROM {table}")
+        assert cur.fetchall() == []

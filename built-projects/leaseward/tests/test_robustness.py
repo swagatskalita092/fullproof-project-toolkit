@@ -13,11 +13,13 @@ TENANT = "tenant-a"
 USER = "user-1"
 PERM = "delete_invoice"
 
+pytestmark = pytest.mark.usefixtures("fresh_schema")
+
 
 def test_expired_lease_cannot_be_consumed():
     store = PermissionStore()
     store.grant(TENANT, USER, PERM)
-    authz = LeaseAuthorizer(store, default_ttl_seconds=0.05)
+    authz = LeaseAuthorizer(default_ttl_seconds=0.05)
 
     lease = authz.check_and_lease(TENANT, USER, PERM)
     assert lease is not None
@@ -29,7 +31,7 @@ def test_expired_lease_cannot_be_consumed():
 def test_lease_cannot_be_consumed_twice():
     store = PermissionStore()
     store.grant(TENANT, USER, PERM)
-    authz = LeaseAuthorizer(store)
+    authz = LeaseAuthorizer()
 
     lease = authz.check_and_lease(TENANT, USER, PERM)
     assert authz.consume(lease) is True
@@ -39,15 +41,13 @@ def test_lease_cannot_be_consumed_twice():
 def test_double_revoke_is_idempotent_and_does_not_error():
     store = PermissionStore()
     store.grant(TENANT, USER, PERM)
-    authz = LeaseAuthorizer(store)
 
-    store.revoke(TENANT, USER, PERM, authorizer=authz)
-    store.revoke(TENANT, USER, PERM, authorizer=authz)  # must not raise
+    store.revoke(TENANT, USER, PERM)
+    store.revoke(TENANT, USER, PERM)  # must not raise
 
 
 def test_check_and_lease_on_ungranted_permission_returns_none():
-    store = PermissionStore()
-    authz = LeaseAuthorizer(store)
+    authz = LeaseAuthorizer()
 
     lease = authz.check_and_lease(TENANT, USER, "permission_never_granted")
     assert lease is None

@@ -4,6 +4,9 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+### Fixed
+- Leaseward 0.2.0: the API had no login, so anyone could grant access or act as another user; permissions and the audit log were only in memory; deleted or rewritten audit records were not noticed. All fixed, with 64 tests that now also run in CI. See Phase 5 in its engineering journal.
+
 ## [1.1.1] - 2026-12-21
 
 ### Changed

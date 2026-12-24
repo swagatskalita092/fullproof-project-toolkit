@@ -36,12 +36,12 @@ This toolkit closes that gap before the interview instead of during it. It isn't
 
 ## Proof: two projects it built
 
-Both were built end to end by `fullproof-autopilot` and live in this repo, so you can read the code and run the tests yourself.
+Both were built by `fullproof-autopilot` (Leaseward was reworked after a later review) and live in this repo, so you can read the code and run the tests yourself.
 
 | Project | What it proves | Tests |
 |---|---|---|
 | **[OpsGate](built-projects/opsgate/)** | An LLM gateway whose semantic cache is calibrated never to return a wrong cached answer, whose PII redaction is checked by scanning the raw trace store rather than trusting its own return value, and whose eval gate catches a broken self-report. | 11, all passing, no API key needed |
-| **[Leaseward](built-projects/leaseward/)** | A multi-tenant backend where a permission check can't race its own revocation under concurrent attack, a buggy handler still can't leak another tenant's data because Postgres Row-Level Security enforces it a second time, and the hash-chained audit log can't silently lose an entry. | 22, across four invariants plus a robustness pass |
+| **[Leaseward](built-projects/leaseward/)** | An access-control API for several tenants where a revoked permission can't be used, nobody can act as someone else, and deleted or rewritten audit records are noticed. The agent's first version passed its own 22 tests and still had serious holes; a later review found and fixed them, and the project shows both. | 64, run in CI against a real PostgreSQL |
 
 Each one ships with `DESIGN.md`, `RISKS.md` and `ENGINEERING_JOURNAL.md`, including the bugs that were found and how.
 
@@ -187,7 +187,7 @@ Real material from real projects, annotated, in [`examples/`](examples/).
 ```
 skill/           15 Claude skills: the agent itself
 agent/           the pipeline packaged as a Claude Code subagent
-built-projects/  OpsGate and Leaseward, built end to end by fullproof-autopilot
+built-projects/  OpsGate and Leaseward, built by fullproof-autopilot
 docs/            the methodology, one numbered file per step
 templates/       fillable risks, decisions, adversarial-test and case-study docs
 examples/        annotated real excerpts and two full walkthroughs
