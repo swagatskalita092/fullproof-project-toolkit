@@ -36,11 +36,11 @@ This toolkit closes that gap before the interview instead of during it. It isn't
 
 ## Proof: two projects it built
 
-Both were built by `fullproof-autopilot` (Leaseward was reworked after a later review) and live in this repo, so you can read the code and run the tests yourself.
+Both were built by `fullproof-autopilot` (both were reworked after a later review) and live in this repo, so you can read the code and run the tests yourself.
 
 | Project | What it proves | Tests |
 |---|---|---|
-| **[OpsGate](built-projects/opsgate/)** | An LLM gateway with a semantic cache, whose PII redaction is checked by scanning the raw trace store rather than trusting its own return value. A later audit found that several of its claims do not hold; its README lists them. | 11, all passing, no API key needed |
+| **[OpsGate](built-projects/opsgate/)** | An LLM gateway that reuses an answer only for the same user and the same question, removes personal data it recognises before storing a trace, and checks its own quality scores. The agent's first version used similarity search and mixed up "enable" and "disable"; a later audit found it, a measurement showed no threshold fixes it, and it was replaced. | 91, run in CI, no API key needed |
 | **[Leaseward](built-projects/leaseward/)** | An access-control API for several tenants where a revoked permission can't be used, nobody can act as someone else, and deleted or rewritten audit records are noticed. The agent's first version passed its own 22 tests and still had serious holes; a later review found and fixed them, and the project shows both. | 64, run in CI against a real PostgreSQL |
 
 Each one ships with `DESIGN.md`, `RISKS.md` and `ENGINEERING_JOURNAL.md`, including the bugs that were found and how.

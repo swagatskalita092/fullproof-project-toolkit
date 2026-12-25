@@ -6,6 +6,8 @@ exact records that were written, which can't share a bug with the SQL.
 
 import tempfile
 
+from opsgate.engines import GenerationResult
+from opsgate.gateway import OpsGate
 from opsgate.store import TraceRecord, TraceStore
 
 _KNOWN_RECORDS = [
@@ -78,3 +80,24 @@ def test_dashboard_aggregates_match_independent_plain_python_recomputation():
     assert abs(summary["avg_latency_ms"] - expected_avg_latency) < 1e-9
     assert summary["evaluated"] == expected_evaluated
     assert summary["eval_failures"] == expected_failures
+
+
+def test_numbers_that_went_through_the_gateway_add_up(tmp_path):
+    """The test above writes records by hand. This one checks that the gateway
+    records the right ones in the first place."""
+
+    class PricedEngine:
+        def generate(self, prompt):
+            return GenerationResult("answer", 10, 20, 100.0, 0.25, "priced")
+
+    gate = OpsGate(PricedEngine(), str(tmp_path / "t.db"))
+    for prompt in ("a", "b", "a", "a"):
+        gate.handle(prompt, user_id="alice")
+
+    summary = gate.dashboard()
+    assert (summary["total_requests"], summary["cache_hits"]) == (4, 2)
+    assert summary["total_cost"] == 0.5
+    rows = gate.store.all_traces()
+    assert [r["cache_hit"] for r in rows] == [0, 0, 1, 1]
+    assert [r["tokens_out"] for r in rows] == [20, 20, 0, 0]
+    assert all(0 < r["latency_ms"] < 100 for r in rows if r["cache_hit"])

@@ -1,5 +1,7 @@
 # Engineering journal
 
+> Phases 1 and 2 describe version 0.1 and are kept as they were written. Phase 3 shows what they missed.
+
 Honesty rule carried over from this method's other projects: every real
 finding gets written up here, including the boring one -- that a chosen
 value was validated by actually measuring it before shipping, and nothing
@@ -91,3 +93,13 @@ issue, producing only two unrelated, harmless warnings about
 `huggingface_hub` falling back to non-symlinked caching on a filesystem
 without Developer Mode enabled -- a documented Windows limitation of that
 library, not a correctness problem with any of OpsGate's own tests.
+
+## Phase 3 -- the calibrated threshold was wrong (25 December 2026)
+
+Phase 1 says the threshold 0.93 has "real headroom on both sides". It was based on three measured pairs. Two independent AI audits tried more, and "enable" against "disable" scored 0.9378, "safe" against "not safe" 0.9925. Both were served the other question's answer. They also found that the cache was shared by all users, that `eval_tag` was stored unredacted, and that the eval check ran only inside a test.
+
+**The first idea was a stricter threshold.** Before changing it, 15 look-alike pairs and 15 real paraphrases were measured. The two groups overlap: the only setting with no wrong answer finds 1 of 15 paraphrases. So the similarity search was removed, not tuned. The cache now reuses exact text for the same user only.
+
+**Root cause.** One adversarial pair was treated as proof for all questions. And the question "whose answer is this?" was not on the risk list, so nobody tested it.
+
+**How it was checked.** 91 tests pass (was 11), now also in CI. 17 protections were removed one at a time, and each time at least one test failed. Still never run against a real model.

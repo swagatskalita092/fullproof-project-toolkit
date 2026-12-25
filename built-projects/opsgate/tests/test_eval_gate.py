@@ -7,8 +7,10 @@ GroundedAsk's grounding.py already proved out for citations.
 
 import tempfile
 
+import pytest
+
 from opsgate.engines import FakeLLMEngine
-from opsgate.evalgate import BrokenEvalFunction, real_eval, recompute_eval_from_trace
+from opsgate.evalgate import BrokenEvalFunction, real_eval
 from opsgate.gateway import OpsGate
 
 _REFERENCE = "Full-time employees get 20 paid vacation days per year."
@@ -39,6 +41,7 @@ def test_independent_recompute_catches_the_broken_eval_functions_lie():
 
     result = gate.handle(
         "How was the vacation question handled?",
+        user_id="alice",
         eval_tag="vacation_policy_check",
         eval_reference=_REFERENCE,
     )
@@ -48,16 +51,29 @@ def test_independent_recompute_catches_the_broken_eval_functions_lie():
     # wrongly says this passed.
     assert result["eval_pass"] is True
 
-    # The independent recomputation, run against the actually-stored
-    # (redacted) response, must say otherwise -- this is the check a real
-    # monitoring system would run to catch a broken or lazy eval function
-    # before it silently inflates a "pass rate" dashboard number.
-    traces = gate.store.all_traces()
-    stored_response = traces[-1]["redacted_response"]
-    real_score, real_pass = recompute_eval_from_trace(stored_response, _REFERENCE)
+    # The dashboard scores the stored answer again and shows both facts.
+    summary = gate.dashboard()
+    assert summary["eval_failures"] == 0  # what the broken function claimed
+    assert summary["rechecked_failures"] == 1
+    assert summary["eval_disagreements"] == 1
 
-    assert real_pass is False, (
-        "the independent recomputation must catch what the broken eval "
-        "function's self-report missed -- this is the entire point of not "
-        "trusting a component to grade its own output"
-    )
+
+def test_the_gateway_reports_a_bad_answer_with_the_normal_eval(tmp_path):
+    engine = FakeLLMEngine(answers={"q": _BAD_RESPONSE, "ok": _GOOD_RESPONSE})
+    gate = OpsGate(engine=engine, db_path=str(tmp_path / "t.db"))
+    assert gate.handle("q", user_id="alice", eval_tag="t", eval_reference=_REFERENCE)["eval_pass"] is False
+    assert gate.handle("ok", user_id="alice", eval_tag="t", eval_reference=_REFERENCE)["eval_pass"] is True
+    gate.handle("no eval", user_id="alice", eval_tag="t")
+    summary = gate.dashboard()
+    assert (summary["evaluated"], summary["eval_failures"]) == (2, 1)
+    assert (summary["rechecked_failures"], summary["eval_disagreements"]) == (1, 0)
+
+
+@pytest.mark.parametrize("wrong", ["0", "no", "2", "200"])
+def test_a_wrong_number_fails(wrong):
+    assert real_eval(_REFERENCE.replace("20", wrong), _REFERENCE)[1] is False
+
+
+def test_known_limit_a_negation_still_passes():
+    """Words are counted, not understood."""
+    assert real_eval(_REFERENCE.replace("get", "do not get"), _REFERENCE)[1] is True

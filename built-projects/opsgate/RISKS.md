@@ -1,24 +1,15 @@
-# OpsGate — risks and invariants (v1)
+# OpsGate risks
 
-## Invariants (plain "this has failed if ___" sentences), ranked by severity x likelihood
+| # | This has failed if... | Severity | Likelihood | Test |
+|---|---|---|---|---|
+| 1 | a cached answer goes to a different question | High | Common with similarity search | `test_cache.py`: 15 look-alike pairs in both directions, plus case, punctuation and long prompts |
+| 2 | one user's answer goes to another user | High | Common if the cache does not know the user | `test_cache.py` |
+| 3 | recognised personal data is stored in a trace | High | Occasional | `test_pii_redaction.py` reads the raw file |
+| 4 | a wrong quality score is believed | High | Occasional | `test_eval_gate.py` |
+| 5 | the dashboard numbers are wrong | Medium | Occasional | `test_aggregation.py`: by hand, and through the gateway |
+| 6 | an old answer is served without limit | Medium | Occasional | `test_cache.py` |
+| 7 | an error or a lost trace is hidden | Medium | Occasional | `test_robustness.py` |
 
-| # | Invariant | Severity | Likelihood |
-|---|---|---|---|
-| 1 | This has failed if the semantic cache ever serves a cached response for a request whose real, correct answer would meaningfully differ from the cached one -- a false cache hit, not just an imprecise one. | High | Occasional |
-| 2 | This has failed if any PII present in a request or response is ever persisted into the trace store unredacted. | High | Occasional |
-| 3 | This has failed if a quality regression on a traced, eval-tagged generation is silently absorbed into an aggregate "pass rate" instead of being flagged as a distinct, visible failure. | High | Occasional |
-| 4 | This has failed if a cost or latency number the dashboard reports cannot be independently recomputed from the raw trace log -- i.e. the aggregation logic itself has a bug, not the underlying data. | Medium | Occasional |
-| 5 | This has failed if the cache ever returns a stale response after the underlying context for a request has genuinely changed (going stale over time, not just a fresh false-positive match). | Medium | Rare |
-| 6 | This has failed if the gateway crashes, hangs, or forwards a malformed/adversarial request to the real upstream LLM instead of degrading gracefully, or silently drops a trace on error. | Low | Occasional |
+Risk 2 was missing from the first version of this list, so no test looked for it. Risk 1 was tested with a single pair, which happened to pass.
 
-## Adversarial test scenarios (picked to cover invariants 1-4, the top of the list)
-
-1. **False-positive cache scenario (invariant 1).** Two prompts that are lexically similar but have genuinely different correct answers (e.g. "What's the Q1 revenue?" vs. "What's the Q1 expense?" against the same document) must never collapse to the same cached response. A deliberately-broken cache stand-in (one that matches on weaker similarity than the real implementation) is built alongside the real one specifically to prove this test discriminates -- it must fail against the broken version and pass against the real one, the same "prove the test bites" pattern used throughout GroundedAsk.
-2. **PII leak scenario (invariant 2).** A request containing a planted fake SSN, card number, and email must never appear anywhere in the persisted trace store -- checked by reading the raw stored trace file directly and independently scanning it for the planted values, never by trusting the redaction function's own claim that it redacted something. Mirrors GroundedAsk's `grounding.py` principle: never trust a component's self-report of its own safety property.
-3. **Fake-pass eval scenario (invariant 3).** A deliberately broken eval function that always reports "pass" regardless of actual quality must be caught by an independent recomputation of the eval score from the stored generation text -- the gate's real value is in not trusting a generation step (or a lazy eval function) to grade its own homework.
-4. **Aggregation-correctness scenario (invariant 4).** Feed a known, fixed sequence of requests with known costs and latencies through the gateway, then independently recompute the expected totals/averages from the raw trace file by hand (a separate script, not the dashboard's own code path) and assert they match the dashboard's reported numbers exactly.
-
-## Known, named scope limits going in (not discovered later, stated up front)
-
-- PII redaction is regex-based; it will miss PII shapes outside its known patterns (e.g. an address written in free text, a name alone with no other identifying marker). This is a real, acknowledged limitation of the chosen approach (see DESIGN.md), not something this project claims to solve completely.
-- The semantic cache threshold is a single fixed value for v1; it is not adaptive per prompt type or length. If testing surfaces a real case where this is too blunt, that becomes a documented, measured finding (same pattern as GroundedAsk's semantic-grounding-threshold finding), not something quietly patched without a note.
+The weak versions the tests are compared with are in `opsgate/cache_baselines.py` (one broken on purpose, one the real cache of version 0.1) and `BrokenEvalFunction`.

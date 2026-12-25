@@ -1,106 +1,57 @@
-"""Semantic cache -- the cost-saving half of OpsGate.
+"""The answer cache: same user, same question, for a limited time.
 
-A real implementation (embedding cosine similarity, conservative threshold)
-plus a deliberately broken stand-in (lexical overlap, prone to false
-positives) built specifically so the adversarial test proves the real one
-actually discriminates -- the exact "prove the test bites" pattern used
-throughout GroundedAsk.
+An answer is reused only if the same user sends exactly the same text again
+(spaces around it are ignored) before it expires. Upper and lower case count
+as different, because "US" and "us" are.
+
+OpsGate first shipped a semantic cache that also matched similar questions.
+It gave the answer for "enable" to a question about "disable", and one user's
+answer to another. evals/semantic_cache_limits.py shows that no threshold
+fixes that. The price of this version is fewer hits: a reworded question is
+paid for again.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-
-import numpy as np
-
-_MODEL_NAME = "BAAI/bge-small-en-v1.5"
-_embedding_model = None  # lazy singleton, loaded on first real use
+import threading
+import time
+from collections import OrderedDict
 
 
-def _get_embedding_model():
-    global _embedding_model
-    if _embedding_model is None:
-        from fastembed import TextEmbedding
+class ExactCache:
+    def __init__(self, ttl_seconds: float = 3600, max_entries: int = 10_000, clock=time.monotonic) -> None:
+        self._ttl = ttl_seconds
+        self._max = max_entries
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._entries: OrderedDict[tuple[str, str], tuple[float, str]] = OrderedDict()
 
-        _embedding_model = TextEmbedding(model_name=_MODEL_NAME)
-    return _embedding_model
+    @staticmethod
+    def _key(user_id: str, prompt: str) -> tuple[str, str]:
+        if not isinstance(user_id, str) or not user_id:
+            raise ValueError("user_id must be a non-empty string, or answers could be shared between users")
+        return user_id, prompt.strip()
 
+    def lookup(self, user_id: str, prompt: str) -> str | None:
+        key = self._key(user_id, prompt)
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+            stored_at, response = entry
+            if self._clock() - stored_at >= self._ttl:
+                del self._entries[key]
+                return None
+            self._entries.move_to_end(key)
+            return response
 
-def _embed(texts: list[str]) -> np.ndarray:
-    model = _get_embedding_model()
-    return np.array(list(model.embed(texts)))
-
-
-def _cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
-    denom = (np.linalg.norm(a) * np.linalg.norm(b)) or 1e-9
-    return float(np.dot(a, b) / denom)
-
-
-@dataclass
-class CacheEntry:
-    prompt: str
-    response: str
-    embedding: np.ndarray = field(repr=False)
-
-
-class SemanticCache:
-    """Real implementation: embedding cosine similarity, fixed threshold.
-
-    DESIGN.md's rationale for this threshold choice and for rejecting
-    LLM-judged cache equivalence lives there, not duplicated here.
-    """
-
-    def __init__(self, similarity_threshold: float = 0.93) -> None:
-        self.similarity_threshold = similarity_threshold
-        self._entries: list[CacheEntry] = []
-
-    def lookup(self, prompt: str) -> str | None:
-        if not self._entries:
-            return None
-        query_emb = _embed([prompt])[0]
-        best_entry = None
-        best_score = -1.0
-        for entry in self._entries:
-            score = _cosine_similarity(query_emb, entry.embedding)
-            if score > best_score:
-                best_score = score
-                best_entry = entry
-        if best_entry is not None and best_score >= self.similarity_threshold:
-            return best_entry.response
-        return None
-
-    def store(self, prompt: str, response: str) -> None:
-        embedding = _embed([prompt])[0]
-        self._entries.append(CacheEntry(prompt=prompt, response=response, embedding=embedding))
+    def store(self, user_id: str, prompt: str, response: str) -> None:
+        key = self._key(user_id, prompt)
+        with self._lock:
+            self._entries[key] = (self._clock(), response)
+            self._entries.move_to_end(key)
+            while len(self._entries) > self._max:
+                self._entries.popitem(last=False)
 
     def __len__(self) -> int:
         return len(self._entries)
-
-
-class BrokenSemanticCache:
-    """Deliberately broken: matches on bare lexical token overlap.
-
-    Built only to prove RISKS.md's Scenario 1 adversarial test actually
-    discriminates -- it must fail against this class and pass against the
-    real SemanticCache above. Never used in the real gateway path.
-    """
-
-    def __init__(self, overlap_threshold: float = 0.5) -> None:
-        self.overlap_threshold = overlap_threshold
-        self._entries: list[tuple[set[str], str]] = []
-
-    def _tokens(self, text: str) -> set[str]:
-        return set(text.lower().split())
-
-    def lookup(self, prompt: str) -> str | None:
-        query_tokens = self._tokens(prompt)
-        for stored_tokens, response in self._entries:
-            if not query_tokens or not stored_tokens:
-                continue
-            overlap = len(query_tokens & stored_tokens) / len(query_tokens | stored_tokens)
-            if overlap >= self.overlap_threshold:
-                return response
-        return None
-
-    def store(self, prompt: str, response: str) -> None:
-        self._entries.append((self._tokens(prompt), response))

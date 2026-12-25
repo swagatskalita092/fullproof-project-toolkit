@@ -33,7 +33,7 @@ The clearest gain is about **who is calling**. The old instruction missed both m
 
 ## Result: a project without a known list
 
-OpsGate had no list of known holes, so it is the fairer test. Here the difference was small. **Both** instructions found the serious ones: wrong answers from the cache, one user's answer shown to another, and personal data in `eval_tag`. The new one also found that long prompts with the same beginning count as the same question. These four were reproduced by hand afterwards.
+OpsGate had no list of known holes, so it is the fairer test. Here the difference was small. **Both** instructions found the serious ones: wrong answers from the cache, one user's answer shown to another, and personal data in `eval_tag`. The new one also found that long prompts with the same beginning count as the same question. These four were reproduced by hand afterwards, and are fixed in OpsGate 0.2.
 
 ## Read this with care
 

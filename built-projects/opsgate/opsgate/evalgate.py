@@ -1,55 +1,45 @@
-"""The eval gate -- never trusts a generation's own self-reported quality.
+"""The eval gate: score an answer, then check the score again from storage.
 
-A real, deterministic scoring function plus a deliberately broken one that
-always reports "pass" regardless of actual quality, built specifically to
-prove RISKS.md's Scenario 3: an independent recomputation from the stored
-trace must catch the broken function, not just trust whatever score it
-handed back. Same "never trust the engine's own self-report" principle as
-GroundedAsk's grounding.py, applied here to eval-gating instead of
-citation-checking.
+`real_eval` is a rough score, not a judge of quality: enough words of the
+reference answer must appear, and all of its numbers.
+
+`check_evals` scores every stored answer again and compares. The dashboard
+uses it, so an eval function that always says "pass" shows up there.
 """
 
 from __future__ import annotations
 
+import re
+
 _PASS_THRESHOLD = 0.3
-
-
-def _token_overlap_score(response: str, reference: str) -> float:
-    response_tokens = set(response.lower().split())
-    reference_tokens = set(reference.lower().split())
-    if not reference_tokens:
-        return 0.0
-    return len(response_tokens & reference_tokens) / len(reference_tokens)
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 
 def real_eval(response: str, reference: str) -> tuple[float, bool]:
-    """Deterministic, approximate quality score against a reference answer.
-
-    Documented limitation: token overlap is a coarse proxy for real
-    semantic quality -- an LLM-as-judge pass is the natural v2 extension
-    (see README.md "Known limitations"), explicitly out of scope for v1
-    per DESIGN.md's non-goals.
-    """
-    score = _token_overlap_score(response, reference)
-    return score, score >= _PASS_THRESHOLD
+    """Share of reference words in the response. A missing number fails it:
+    "0 vacation days" is not nearly right when the reference says 20."""
+    wanted = set(reference.lower().split())
+    if not wanted:
+        return 0.0, False
+    score = len(wanted & set(response.lower().split())) / len(wanted)
+    numbers_ok = set(_NUMBER.findall(reference)) <= set(_NUMBER.findall(response))
+    return score, score >= _PASS_THRESHOLD and numbers_ok
 
 
 class BrokenEvalFunction:
-    """Deliberately broken: always reports a passing score.
-
-    Exists only so the independent recomputation check can be proven to
-    catch it -- never used in the real gateway path.
-    """
+    """Always reports a pass. For tests only."""
 
     def __call__(self, response: str, reference: str) -> tuple[float, bool]:
         return 1.0, True
 
 
-def recompute_eval_from_trace(redacted_response: str, reference: str) -> tuple[float, bool]:
-    """Independently re-derive the eval result from a stored trace record.
-
-    This is what the eval-gate adversarial test actually calls to decide
-    whether a trace's self-reported `eval_pass` can be trusted -- it never
-    reads `eval_pass` as ground truth.
-    """
-    return real_eval(redacted_response, reference)
+def check_evals(traces) -> dict:
+    """Score the stored answers again, without trusting the stored result."""
+    failures = disagreements = 0
+    for trace in traces:
+        if trace["eval_pass"] is None or trace["redacted_reference"] is None:
+            continue
+        _, passed = real_eval(trace["redacted_response"], trace["redacted_reference"])
+        failures += not passed
+        disagreements += passed != bool(trace["eval_pass"])
+    return {"rechecked_failures": failures, "eval_disagreements": disagreements}

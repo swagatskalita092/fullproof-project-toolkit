@@ -26,7 +26,9 @@ CREATE TABLE IF NOT EXISTS traces (
     cost_estimate REAL NOT NULL,
     eval_tag TEXT,
     eval_score REAL,
-    eval_pass INTEGER
+    eval_pass INTEGER,
+    redacted_reference TEXT,
+    error TEXT
 );
 """
 
@@ -43,6 +45,8 @@ class TraceRecord:
     eval_tag: str | None = None
     eval_score: float | None = None
     eval_pass: bool | None = None
+    redacted_reference: str | None = None
+    error: str | None = None
 
 
 class TraceStore:
@@ -50,6 +54,10 @@ class TraceStore:
         self.db_path = db_path
         with self._connect() as conn:
             conn.execute(_SCHEMA)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(traces)")}
+            for column in ("redacted_reference", "error"):  # files from before 0.2
+                if column not in columns:
+                    conn.execute(f"ALTER TABLE traces ADD COLUMN {column} TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.db_path)
@@ -61,8 +69,8 @@ class TraceStore:
                 INSERT INTO traces (
                     timestamp, redacted_prompt, redacted_response, cache_hit,
                     tokens_in, tokens_out, latency_ms, cost_estimate,
-                    eval_tag, eval_score, eval_pass
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    eval_tag, eval_score, eval_pass, redacted_reference, error
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     time.time(),
@@ -76,6 +84,8 @@ class TraceStore:
                     record.eval_tag,
                     record.eval_score,
                     None if record.eval_pass is None else int(record.eval_pass),
+                    record.redacted_reference,
+                    record.error,
                 ),
             )
             return cursor.lastrowid
@@ -101,8 +111,9 @@ class TraceStore:
                     SUM(cache_hit) AS cache_hits,
                     SUM(cost_estimate) AS total_cost,
                     AVG(latency_ms) AS avg_latency_ms,
-                    SUM(CASE WHEN eval_tag IS NOT NULL THEN 1 ELSE 0 END) AS evaluated,
-                    SUM(CASE WHEN eval_pass = 0 THEN 1 ELSE 0 END) AS eval_failures
+                    SUM(CASE WHEN eval_pass IS NOT NULL THEN 1 ELSE 0 END) AS evaluated,
+                    SUM(CASE WHEN eval_pass = 0 THEN 1 ELSE 0 END) AS eval_failures,
+                    SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END) AS errors
                 FROM traces
                 """
             ).fetchone()
@@ -116,4 +127,5 @@ class TraceStore:
             "avg_latency_ms": row[3] or 0.0,
             "evaluated": row[4] or 0,
             "eval_failures": row[5] or 0,
+            "errors": row[6] or 0,
         }

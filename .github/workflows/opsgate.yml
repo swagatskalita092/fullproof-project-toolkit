@@ -1,0 +1,27 @@
+name: OpsGate tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["built-projects/opsgate/**", ".github/workflows/opsgate.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["built-projects/opsgate/**", ".github/workflows/opsgate.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: built-projects/opsgate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # fastembed is only for the test that shows how the old cache fails.
+      - run: pip install -r requirements.txt fastembed
+      - run: python -m pytest tests/ -v

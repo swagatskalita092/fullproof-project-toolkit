@@ -10,7 +10,8 @@ from .gateway import OpsGate
 
 _DEMO_PROMPTS = [
     "How many vacation days do full-time employees get?",
-    "How many vacation days do full time employees get?",  # near-duplicate -> cache hit
+    "How many vacation days do full-time employees get?",  # same user, same question -> cache hit
+    "How many vacation days do part-time employees get?",  # similar, but a different question
     "What is the remote work policy?",
 ]
 
@@ -36,12 +37,12 @@ def main() -> None:
 
     gate = OpsGate(engine=engine, db_path=db_path)
     for prompt in _DEMO_PROMPTS:
-        result = gate.handle(prompt)
+        result = gate.handle(prompt, user_id="demo-user")
         tag = "CACHE HIT" if result["cache_hit"] else "miss"
         print(f"[{tag}] {prompt}\n  -> {result['response']}\n")
 
     gate.flush()
-    summary = gate.store.dashboard_summary()
+    summary = gate.dashboard()
     print("--- dashboard ---")
     for key, value in summary.items():
         print(f"{key}: {value}")
