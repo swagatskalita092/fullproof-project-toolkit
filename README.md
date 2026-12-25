@@ -40,7 +40,7 @@ Both were built by `fullproof-autopilot` (Leaseward was reworked after a later r
 
 | Project | What it proves | Tests |
 |---|---|---|
-| **[OpsGate](built-projects/opsgate/)** | An LLM gateway whose semantic cache is calibrated never to return a wrong cached answer, whose PII redaction is checked by scanning the raw trace store rather than trusting its own return value, and whose eval gate catches a broken self-report. | 11, all passing, no API key needed |
+| **[OpsGate](built-projects/opsgate/)** | An LLM gateway with a semantic cache, whose PII redaction is checked by scanning the raw trace store rather than trusting its own return value. A later audit found that several of its claims do not hold; its README lists them. | 11, all passing, no API key needed |
 | **[Leaseward](built-projects/leaseward/)** | An access-control API for several tenants where a revoked permission can't be used, nobody can act as someone else, and deleted or rewritten audit records are noticed. The agent's first version passed its own 22 tests and still had serious holes; a later review found and fixed them, and the project shows both. | 64, run in CI against a real PostgreSQL |
 
 Each one ships with `DESIGN.md`, `RISKS.md` and `ENGINEERING_JOURNAL.md`, including the bugs that were found and how.
@@ -179,6 +179,7 @@ Real material from real projects, annotated, in [`examples/`](examples/).
 - **[Adversarial testing against real infrastructure](examples/flashbuy_chaos_testing.md):** five scenarios against real Docker containers proving a duplicate message never creates a duplicate job.
 - **[Documenting a real bug honestly](examples/stack_overflow_pipeline_bug.md):** a regex that silently dropped every valid value for one field since day one. Root cause, fix, and how it was found.
 - **[Turning the agent's evidence rule on itself](examples/adversarial-self-check/README.md):** a deliberately fabricated project claiming "4 passing tests", caught by a real `pytest` run with a real failing test.
+- **[Does the audit find holes nobody wrote down?](examples/audit-comparison/README.md):** the old and new audit on the same three projects. 7 of 12 known holes against 11 of 12, and what that does not prove.
 
 ![](docs/assets/divider.svg)
 

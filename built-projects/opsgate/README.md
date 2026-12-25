@@ -1,5 +1,11 @@
 # OpsGate
 
+> **Several claims below do not hold (found 25 December 2026, not fixed yet).** The [audit comparison](../../examples/audit-comparison/README.md) attacked this project, and these were reproduced afterwards:
+> - The cache does serve wrong answers. "How do I **enable** two-factor authentication?" and "How do I **disable** two-factor authentication?" count as the same question. So do "safe" and "not safe", and "full-time" and "part-time".
+> - The cache is shared by all users, so one person's answer, with their email address in it, can go to another.
+> - `eval_tag` is stored without removing personal data.
+> - Only a test recomputes the eval score. The gateway itself would not notice an eval function that always says "pass".
+
 A gateway that sits in front of an LLM API and proves, adversarially, the
 three things a bare chatbot demo never has to: it won't serve a cached
 response for a question it doesn't actually mean, it never persists
