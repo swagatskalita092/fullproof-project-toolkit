@@ -1,11 +1,17 @@
 ---
 name: project-self-audit
-description: Use when a project already exists (yours or someone else's) and you want an honest check of whether it's actually interview-ready against this repo's pipeline - not a rubber stamp, a real audit that can come back with real gaps.
+description: Use when a project already exists (yours or someone else's) and you want to know what its passing tests miss - for "audit this repo", "attack my project" or "is this really ready". Attacks the running project first, then checks the evidence behind its claims.
 ---
 
 # Project self-audit
 
 Point this at a project that's already built - partway or fully - and it checks that project against the nine steps, one at a time, looking for evidence, not self-report. The point of this skill is to resist the pull toward "looks good to me." A project that gets audited and comes back with zero gaps either is genuinely exceptional or the audit wasn't honest - and the second is far more common, so treat a clean result with more suspicion, not less.
+
+## Before you start: keep it safe
+
+- Attack only a **local copy**, with test data. Never a live service, and never something the user does not own or may not test. If that is unclear, ask.
+- Use a **new, empty database** and set its address yourself. Do not rely on the project's default: it may point at real data, and tests often delete everything.
+- Change nothing in the project. Report first, and fix only when the user asks.
 
 ## First: attack the running project
 
@@ -25,6 +31,8 @@ Checking a risk list can only show that the listed risks are handled. It cannot 
 Why this comes first: an earlier version of this audit only checked the list, and approved a project whose API let anyone grant themselves access. See [`examples/audit-comparison`](../../examples/audit-comparison/README.md).
 
 ## Then: check the evidence
+
+Steps 1, 3, 4 and 9 are about portfolio projects. For any other project mark them N/A.
 
 Go through the checklist below in order. For each item, look for the actual artifact (a file, a commit, a captured test run) - don't accept a claim that something was done without seeing it. Mark each one **Pass** (evidence exists and holds up), **Gap** (missing, thin, or asserted without evidence), or **N/A** (genuinely doesn't apply, state why).
 

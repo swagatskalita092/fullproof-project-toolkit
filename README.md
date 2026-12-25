@@ -10,31 +10,73 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24427992.svg)](https://doi.org/10.5281/zenodo.24427992)
 
-**A Claude agent that builds interview-ready projects for you.** Answer a few questions, or let it research your domain and pick what's worth building. Then it builds the project, breaks it on purpose, attacks its own work, rebuilds, and documents everything, so what you end up with is proven, not just claimed.
+**Finds the bugs your passing tests miss.** Claude skills that start your project, attack it the way a stranger would, and show every hole with the request that proves it. One of them can also build a project from scratch.
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#proof-two-projects-it-built">Proof</a> ·
+  <a href="#what-it-found">What it found</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#two-projects-its-agent-built">Built with it</a> ·
   <a href="#the-pipeline">The pipeline</a> ·
   <a href="#all-15-skills">All 15 skills</a> ·
   <a href="#worked-examples">Examples</a>
 </p>
 
-## Stop writing "I built X." Prove it instead.
+## What it found
 
-Most portfolio projects ran once, on the happy path, on the builder's own machine, and that's the whole evidence behind every line of the README. A skeptical interviewer only needs three questions to find the edge of that: **What happens when this fails? How do you know? Show me.**
+Three projects, all with passing tests, all by the author of this toolkit:
 
-This toolkit closes that gap before the interview instead of during it. It isn't a list of tips you have to remember to follow. It's an agent that runs the work through real checkpoints and won't call anything "done" until it holds.
+| Project | Tests passing | What the attack showed |
+|---|---:|---|
+| [FlashBuy](https://github.com/swagatskalita092/flashbuy), a flash-sale checkout | 53 | 10 requests at the same moment bought all 10 items with one place in the queue |
+| [Leaseward](built-projects/leaseward/), an access-control API | 22 | Anyone could give themselves access, without a login |
+| [OpsGate](built-projects/opsgate/), an LLM gateway | 11 | "How do I **disable** two-factor authentication?" got the answer for **enable** |
 
-| What it does | How |
-|---|---|
-| **Picks the right project** | Asks about your goals, or searches the web and real job postings in your domain to rule out the overdone ideas and find one with something real to prove. |
-| **Names the risks first** | Writes down what must always stay true (the invariants) before any code, ranked by severity and likelihood. |
-| **Builds, then breaks it** | Builds in phases, and puts a deliberately broken version next to every real one so the tests have to prove they can tell them apart. |
-| **Verifies independently** | Re-runs everything in a second environment and has a fresh agent audit the result, instead of trusting its own report. |
-| **Documents honestly** | README, design decisions, risks and an engineering journal where every number traces back to a real run and every bug is written up. |
+All three are fixed, and the tests now include the attacks. It does not find everything. In [a comparison on these projects](examples/audit-comparison/README.md) it named 11 of 12 known holes, and an earlier version of the audit 7. That page also says why these numbers prove less than they seem to.
 
-## Proof: two projects it built
+## How the audit works
+
+Checking a list of risks can only show that the listed risks are handled. So the audit starts the project first and asks about everything a user can touch:
+
+- **Who is calling?** Can I act without a login, or as someone else?
+- **What if I do it twice at the same moment?**
+- **Is there a way around?** A test header, a debug flag, a default that stayed on.
+- **What is lost after a restart?**
+- **What if stored data is changed or deleted?**
+- **Does the running app really use the protection,** or only the tests?
+- **Who loses if this is cheated?**
+
+Every answer needs a real request and its real output. Only then does it compare the project with its own docs and claims.
+
+![](docs/assets/divider.svg)
+
+## Install
+
+In [Claude Code](https://claude.com/claude-code), run these in your terminal:
+
+```bash
+claude plugin marketplace add swagatskalita092/fullproof-project-toolkit
+claude plugin install fullproof@fullproof-toolkit
+```
+
+Then open your project in Claude Code and type:
+
+```
+/fullproof:project-self-audit
+```
+
+It works on a local copy with test data. Only audit projects you own or are allowed to test, and never a live service. Check every finding yourself before you report it to someone.
+
+**Other ways to start**
+
+- **Build a new project:** `/fullproof:fullproof-autopilot`. It asks a few questions, picks an idea or takes yours, builds it, attacks it and documents it. It stops three times for your approval.
+- **Build your own idea step by step:** `/fullproof:portfolio-project-rigor`.
+- **Not sure:** `/fullproof:start-here`.
+
+Without the plugin, copy a folder from `skill/` to `~/.claude/skills/`, or paste its `SKILL.md` into a chat. In a plain chat it can only guide you. It can't run or attack anything.
+
+![](docs/assets/divider.svg)
+
+## Two projects its agent built
 
 Both were built by `fullproof-autopilot` (both were reworked after a later review) and live in this repo, so you can read the code and run the tests yourself.
 
@@ -44,28 +86,6 @@ Both were built by `fullproof-autopilot` (both were reworked after a later revie
 | **[Leaseward](built-projects/leaseward/)** | An access-control API for several tenants where a revoked permission can't be used, nobody can act as someone else, and deleted or rewritten audit records are noticed. The agent's first version passed its own 22 tests and still had serious holes; a later review found and fixed them, and the project shows both. | 64, run in CI against a real PostgreSQL |
 
 Each one ships with `DESIGN.md`, `RISKS.md` and `ENGINEERING_JOURNAL.md`, including the bugs that were found and how.
-
-![](docs/assets/divider.svg)
-
-## Quick start
-
-You need [Claude Code](https://claude.com/claude-code) (or any Claude setup that reads skills) with real file, shell and git access.
-
-**Let the agent do the whole thing**
-
-1. Clone this repo and open it in Claude Code.
-2. Say: *"Use fullproof-autopilot to build me a portfolio project."*
-3. Answer its few questions, or tell it to pick for you. It stops only three times: to confirm the idea, to confirm the design, and to give you an honest final summary.
-
-**Bring your own idea and drive it yourself**
-
-Use [`portfolio-project-rigor`](skill/portfolio-project-rigor/SKILL.md) instead: tell it your idea in one sentence and it walks the same pipeline, checking in at the decisions that need you. It's also packaged as a Claude Code subagent in [`agent/portfolio-project-rigor/`](agent/portfolio-project-rigor/AGENT.md).
-
-**Already have a project?** Run [`project-self-audit`](skill/project-self-audit/SKILL.md) for an honest list of what's missing. **Not sure where to start?** [`start-here`](skill/start-here/SKILL.md) routes you from one sentence about where you're stuck.
-
-> **What changes without tool access:** pasted into a plain chat, any of these skills still walks you through the same checkpoints, but it can't run your code or break it for you. You drive the keyboard. With Claude Code, it builds and tests the real thing.
-
-To install a skill on its own, copy its `skill/<name>/` folder into wherever your Claude setup reads skills from (for Claude Code, `~/.claude/skills/`), or paste its `SKILL.md` into a conversation.
 
 ![](docs/assets/divider.svg)
 
@@ -186,7 +206,8 @@ Real material from real projects, annotated, in [`examples/`](examples/).
 ## What's in this repo
 
 ```
-skill/           15 Claude skills: the agent itself
+.claude-plugin/  makes the repo installable as a Claude Code plugin
+skill/           15 Claude skills: the audit, the agent and one skill per step
 agent/           the pipeline packaged as a Claude Code subagent
 built-projects/  OpsGate and Leaseward, built by fullproof-autopilot
 docs/            the methodology, one numbered file per step

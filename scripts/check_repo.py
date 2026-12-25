@@ -12,8 +12,11 @@ Checks:
   2. "known limitation" and "non-goal" aren't used interchangeably (they mean
      different things: an open gap vs. something never intended to be covered).
   3. Every skill/*/SKILL.md has frontmatter with both `name` and `description`.
+  4. The plugin version equals the newest version in CHANGELOG.md. Users only get
+     an update when it changes.
 """
 import glob
+import json
 import os
 import re
 import sys
@@ -95,6 +98,14 @@ def check_agent_frontmatter(root):
     return missing
 
 
+def check_plugin_version(root):
+    with open(os.path.join(root, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
+        plugin = json.load(fh)["version"]
+    with open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8") as fh:
+        released = re.search(r"^## \[(\d[^\]]*)\]", fh.read(), re.MULTILINE).group(1)
+    return plugin, released
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     ok = True
@@ -135,6 +146,13 @@ def main():
             print(f"  {f}: {reason}")
     else:
         print("[agent-frontmatter] OK - every agent has name + description + tools")
+
+    plugin, released = check_plugin_version(root)
+    if plugin != released:
+        ok = False
+        print(f"[plugin-version] FAIL - plugin.json says {plugin}, CHANGELOG.md says {released}")
+    else:
+        print(f"[plugin-version] OK - {plugin}")
 
     if not ok:
         print("\nREPO CHECK FAILED")

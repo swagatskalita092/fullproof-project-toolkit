@@ -59,7 +59,7 @@
     .statdiv { stroke: rgba(160,200,255,0.25); stroke-width: 1; }
 
     .tframe { fill: rgba(127,176,255,0.045); stroke: rgba(160,200,255,0.3); stroke-width: 1; }
-    .ttick { stroke: #7fb0ff; stroke-width: 1.6; }
+    .ttick { fill: none; stroke: #7fb0ff; stroke-width: 1.6; }
     .tnum { fill: #e8f1ff; font-size: 20px; font-weight: 700; }
     .tlabel { fill: rgba(195,216,255,0.6); font-size: 10px; letter-spacing: 1.5px; }
 
@@ -81,15 +81,15 @@
 
   <text class="fadeUp label" x="70" y="72" fill="#7fb0ff" font-size="13" letter-spacing="6" font-weight="600">A METHODOLOGY, NOT A TEMPLATE</text>
 
-  <text class="fadeUp agentline" x="70" y="94" fill="#f3772f" font-size="13" letter-spacing="4" font-weight="700">CLAUDE AGENT TO BUILD THE MOST INTERVIEW-READY PROJECTS</text>
+  <text class="fadeUp agentline" x="70" y="94" fill="#f3772f" font-size="13" letter-spacing="4" font-weight="700">CLAUDE SKILLS THAT ATTACK YOUR RUNNING PROJECT</text>
 
   <text class="fadeUp title" x="70" y="150" font-size="56" font-weight="700" letter-spacing="1">
     <tspan fill="#f3f8ff">fullproof-</tspan><tspan fill="#7fb0ff">toolkit</tspan>
   </text>
 
   <text class="fadeUp tagline" x="70" y="183" font-size="19" fill="#c3d8ff">
-    <tspan x="70" dy="0">Build interview-ready projects, phase by phase and risk</tspan>
-    <tspan x="70" dy="26">first. Nothing claimed that wasn't proven.</tspan>
+    <tspan x="70" dy="0">Finds the bugs your passing tests miss.</tspan>
+    <tspan x="70" dy="26">Every finding comes with the request that proves it.</tspan>
   </text>
 
   <g transform="translate(900,98)">
@@ -138,7 +138,7 @@
       <rect class="tframe" width="250" height="38" rx="4"/>
       <path class="ttick" d="M0,8 L0,0 L8,0"/>
       <path class="ttick" d="M250,30 L250,38 L242,38"/>
-      <text class="tnum" x="16" y="26">06</text>
+      <text class="tnum" x="16" y="26">07</text>
       <text class="tlabel" x="52" y="25">EXAMPLES</text>
     </g>
   </g>
@@ -149,7 +149,7 @@
       <path class="ttick" d="M0,8 L0,0 L8,0"/>
       <path class="ttick" d="M250,30 L250,38 L242,38"/>
       <text class="tnum" x="16" y="26">02</text>
-      <text class="tlabel" x="52" y="25">PROJECTS PROVEN</text>
+      <text class="tlabel" x="52" y="25">PROJECTS BUILT</text>
     </g>
   </g>
 </svg>

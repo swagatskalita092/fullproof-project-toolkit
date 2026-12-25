@@ -1,0 +1,14 @@
+{
+  "name": "fullproof-toolkit",
+  "description": "Skills that attack your running project and show what its passing tests miss",
+  "owner": {
+    "name": "Swagat Subhash Kalita"
+  },
+  "plugins": [
+    {
+      "name": "fullproof",
+      "source": "./",
+      "description": "Finds the bugs your passing tests miss"
+    }
+  ]
+}

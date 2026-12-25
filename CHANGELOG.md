@@ -4,10 +4,17 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
+The audit is now the main thing: it attacks the running project instead of only checking the list of risks.
+
 ### Changed
+- The README starts with the audit and what it found, not with building interview-ready projects.
 - The self-audit now attacks the running project before it checks `RISKS.md`, in `project-self-audit` and `fullproof-autopilot`. `name-your-risks` asks four questions before a list counts as complete.
 
 ### Added
+- The repo installs as a Claude Code plugin with two commands (`.claude-plugin/`).
+- Safety rules in `project-self-audit`: a local copy, an empty database, no changes without asking. During the comparison one auditor reset a database it had not been given, because the project had a default address.
 - `examples/audit-comparison/`: the old and new audit instructions run on the same three projects, with the results and their limits.
 
 ### Fixed
