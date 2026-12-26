@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "fullproof",
-      "source": "./",
+      "source": "./plugin",
       "description": "Finds the bugs your passing tests miss"
     }
   ]

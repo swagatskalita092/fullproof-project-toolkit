@@ -24,7 +24,7 @@ Not "I expect this would work because the code looks right." Actually run the sc
 
 ## If the project has an LLM-powered feature
 
-Infra chaos testing doesn't cover an LLM's own failure class: a confident, well-formatted, HTTP-200 answer that's simply fabricated, unsupported, or steered by instructions it read inside a document rather than received from you. [`skill/adversarial-ai-testing`](../skill/adversarial-ai-testing/SKILL.md) applies this same deliberately-broken-baseline, independently-verified discipline to that case specifically.
+Infra chaos testing doesn't cover an LLM's own failure class: a confident, well-formatted, HTTP-200 answer that's simply fabricated, unsupported, or steered by instructions it read inside a document rather than received from you. [`plugin/skills/adversarial-ai-testing`](../plugin/skills/adversarial-ai-testing/SKILL.md) applies this same deliberately-broken-baseline, independently-verified discipline to that case specifically.
 
 Next: [06 - Verification checklist](06_verification_checklist.md).
 

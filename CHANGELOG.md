@@ -4,7 +4,14 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
+### Changed
+- The plugin has its own folder, `plugin/`. Before, everyone who installed it also got the whole repo, including the test apps with bugs hidden on purpose. `skill/` is now `plugin/skills/` and `agent/` is `plugin/agents/`. The install commands stay the same.
+- `check_repo.py` also checks that no link in the plugin leaves its folder.
+
 ### Added
+- An icon and a README for the plugin itself, which says what it runs and what it sends.
 - `examples/audit-benchmark/`: a blind test with 15 hidden bugs. Both audit versions and the plain sentence "Find the bugs in this project." found all of them, so the audit shows no advantage on small apps. The README says so.
 
 ## [1.2.0] - 2026-12-25

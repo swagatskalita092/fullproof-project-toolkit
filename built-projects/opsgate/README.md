@@ -22,7 +22,7 @@ What it does, each with a test that attacks it:
 
 ## The first version was wrong
 
-An AI agent ([`fullproof-autopilot`](../../skill/fullproof-autopilot/SKILL.md)) built version 0.1. All 11 tests passed. A later [audit](../../examples/audit-comparison/README.md) attacked it, and this is what changed:
+An AI agent ([`fullproof-autopilot`](../../plugin/skills/fullproof-autopilot/SKILL.md)) built version 0.1. All 11 tests passed. A later [audit](../../examples/audit-comparison/README.md) attacked it, and this is what changed:
 
 | Version 0.1 | Now |
 |---|---|

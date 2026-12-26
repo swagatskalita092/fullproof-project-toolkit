@@ -28,7 +28,7 @@ Checking a risk list can only show that the listed risks are handled. It cannot 
    - **Who loses if this is cheated?** Name what the feature promises its users, not only what the tests measure, and try to break that promise.
 3. Write down each attack with the request and the real output, also the ones that failed. Mark every hole that RISKS.md does not mention: that is a missing risk, the most important kind of finding.
 
-Why this comes first: an earlier version of this audit only checked the list, and approved a project whose API let anyone grant themselves access. See [`examples/audit-comparison`](../../examples/audit-comparison/README.md).
+Why this comes first: an earlier version of this audit only checked the list, and approved a project whose API let anyone grant themselves access. See [`examples/audit-comparison`](https://github.com/swagatskalita092/fullproof-project-toolkit/blob/main/examples/audit-comparison/README.md).
 
 ## Then: check the evidence
 

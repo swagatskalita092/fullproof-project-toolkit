@@ -3,7 +3,7 @@
 ![Fullproof Project Toolkit](docs/assets/hero.svg)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Claude Agent](https://img.shields.io/badge/claude-agent-f3772f)](skill/fullproof-autopilot/SKILL.md)
+[![Claude Agent](https://img.shields.io/badge/claude-agent-f3772f)](plugin/skills/fullproof-autopilot/SKILL.md)
 [![Claude Skills](https://img.shields.io/badge/claude%20skills-15-7c5cff)](#all-15-skills)
 [![Docs](https://img.shields.io/badge/docs-9%20steps-informational)](docs/)
 [![Repo check](https://github.com/swagatskalita092/fullproof-project-toolkit/actions/workflows/check.yml/badge.svg)](.github/workflows/check.yml)
@@ -74,7 +74,7 @@ It works on a local copy with test data. Only audit projects you own or are allo
 - **Build your own idea step by step:** `/fullproof:portfolio-project-rigor`.
 - **Not sure:** `/fullproof:start-here`.
 
-Without the plugin, copy a folder from `skill/` to `~/.claude/skills/`, or paste its `SKILL.md` into a chat. In a plain chat it can only guide you. It can't run or attack anything.
+Without the plugin, copy a folder from `plugin/skills/` to `~/.claude/skills/`, or paste its `SKILL.md` into a chat. In a plain chat it can only guide you. It can't run or attack anything.
 
 ![](docs/assets/divider.svg)
 
@@ -102,7 +102,7 @@ Seven steps, each backed by a doc (the reasoning plus a step-by-step checklist) 
 
 <br>A familiar project shape isn't automatically weak. A conventional problem (a CRUD app, a checkout flow, an API wrapper) built with real depth often beats a novel-sounding idea with shallow execution. The test: what does this prove that a generic version of the same idea wouldn't? If the honest answer is "nothing beyond gluing two tools together," fix the depth or replace the idea.
 
-[`docs/01_pick_your_idea.md`](docs/01_pick_your_idea.md) · [`skill/pick-your-idea`](skill/pick-your-idea/SKILL.md)
+[`docs/01_pick_your_idea.md`](docs/01_pick_your_idea.md) · [`pick-your-idea`](plugin/skills/pick-your-idea/SKILL.md)
 </details>
 
 <details>
@@ -110,7 +110,7 @@ Seven steps, each backed by a doc (the reasoning plus a step-by-step checklist) 
 
 <br>Before any code, write down what must stay true for the project to be correct, as a plain, falsifiable sentence. "A user from one account can never read another account's data." "Inventory is never sold below zero." Tag each with a severity and a likelihood, both honest judgment calls rather than invented numbers, so a rare but catastrophic risk doesn't get crowded out by a moderate one that happens constantly.
 
-[`docs/02_name_your_risks.md`](docs/02_name_your_risks.md) · [`skill/name-your-risks`](skill/name-your-risks/SKILL.md)
+[`docs/02_name_your_risks.md`](docs/02_name_your_risks.md) · [`name-your-risks`](plugin/skills/name-your-risks/SKILL.md)
 </details>
 
 <details>
@@ -118,7 +118,7 @@ Seven steps, each backed by a doc (the reasoning plus a step-by-step checklist) 
 
 <br>Record each real decision as what was chosen, what was rejected and why, and what would make you revisit it: a real trigger, not a vague hedge. Calling a guess "decided" just to look decisive means defending it later instead of updating it.
 
-[`docs/03_design_decisions.md`](docs/03_design_decisions.md) · covered by [`skill/name-your-risks`](skill/name-your-risks/SKILL.md) and [`skill/phased-build`](skill/phased-build/SKILL.md)
+[`docs/03_design_decisions.md`](docs/03_design_decisions.md) · covered by [`name-your-risks`](plugin/skills/name-your-risks/SKILL.md) and [`phased-build`](plugin/skills/phased-build/SKILL.md)
 </details>
 
 <details>
@@ -126,7 +126,7 @@ Seven steps, each backed by a doc (the reasoning plus a step-by-step checklist) 
 
 <br>Risks and decisions → the happy path → the harder mechanism the project exists to prove → adversarial proof it holds → deployment → documentation. A phase is done when it's verified the way step 06 describes, not when you've moved on.
 
-[`docs/04_build_in_phases.md`](docs/04_build_in_phases.md) · [`skill/phased-build`](skill/phased-build/SKILL.md)
+[`docs/04_build_in_phases.md`](docs/04_build_in_phases.md) · [`phased-build`](plugin/skills/phased-build/SKILL.md)
 </details>
 
 <details>
@@ -134,9 +134,9 @@ Seven steps, each backed by a doc (the reasoning plus a step-by-step checklist) 
 
 <br>Deliberately break it and prove what caught the breakage, with real captured output, not a claim that it "should" handle failure. Start from the invariants in step 02, not from a testing technique, and pick 3 to 6 scenarios by severity and likelihood together. A short list that's actually run beats a long one padded for volume.
 
-For LLM-powered features, [`skill/adversarial-ai-testing`](skill/adversarial-ai-testing/SKILL.md) applies the same discipline to risks ordinary chaos testing misses: fabricated confidence, instructions smuggled into content the model only reads, and citations that don't hold up.
+For LLM-powered features, [`adversarial-ai-testing`](plugin/skills/adversarial-ai-testing/SKILL.md) applies the same discipline to risks ordinary chaos testing misses: fabricated confidence, instructions smuggled into content the model only reads, and citations that don't hold up.
 
-[`docs/05_adversarial_testing.md`](docs/05_adversarial_testing.md) · [`skill/adversarial-testing`](skill/adversarial-testing/SKILL.md)
+[`docs/05_adversarial_testing.md`](docs/05_adversarial_testing.md) · [`adversarial-testing`](plugin/skills/adversarial-testing/SKILL.md)
 </details>
 
 <details>
@@ -144,7 +144,7 @@ For LLM-powered features, [`skill/adversarial-ai-testing`](skill/adversarial-ai-
 
 <br>Fresh clone, not the edited working directory. Tests run against real infrastructure, not assumed to pass. CI status pulled from the API, not a page that can show a stale snapshot. A push confirmed against the remote, not assumed because the command said so. The goal is independent evidence, not more checks that share the same blind spot.
 
-[`docs/06_verification_checklist.md`](docs/06_verification_checklist.md) · [`skill/verification-checklist`](skill/verification-checklist/SKILL.md)
+[`docs/06_verification_checklist.md`](docs/06_verification_checklist.md) · [`verification-checklist`](plugin/skills/verification-checklist/SKILL.md)
 </details>
 
 <details>
@@ -152,7 +152,7 @@ For LLM-powered features, [`skill/adversarial-ai-testing`](skill/adversarial-ai-
 
 <br>Every real bug found during verification gets written up: root cause, the fix, a regression test, never softened or hidden. A project that admits its gaps reads as more trustworthy than one that claims perfection, and "here's a real bug I found and how" is a stronger interview answer than a project with supposedly none.
 
-[`docs/07_case_study_and_resume.md`](docs/07_case_study_and_resume.md) · [`skill/case-study-and-resume`](skill/case-study-and-resume/SKILL.md)
+[`docs/07_case_study_and_resume.md`](docs/07_case_study_and_resume.md) · [`case-study-and-resume`](plugin/skills/case-study-and-resume/SKILL.md)
 </details>
 
 Two more docs sit alongside the pipeline: [`08 · Idea bank`](docs/08_idea_bank.md), a starting list of ideas described by what they'd have to prove rather than by features, and [`09 · Research paper drafting`](docs/09_research_paper.md), the same honesty rules applied to academic writing.
@@ -166,23 +166,23 @@ Every skill is a self-contained `SKILL.md`. Import the one you need, or let the 
 | Skill | Use it when |
 |---|---|
 | **Run the whole thing** | |
-| [`fullproof-autopilot`](skill/fullproof-autopilot/SKILL.md) | You want a project picked, built, broken, verified, documented and committed, with three check-ins. |
-| [`portfolio-project-rigor`](skill/portfolio-project-rigor/SKILL.md) | You have an idea and want the full pipeline with you in the loop. |
+| [`fullproof-autopilot`](plugin/skills/fullproof-autopilot/SKILL.md) | You want a project picked, built, broken, verified, documented and committed, with three check-ins. |
+| [`portfolio-project-rigor`](plugin/skills/portfolio-project-rigor/SKILL.md) | You have an idea and want the full pipeline with you in the loop. |
 | **One step at a time** | |
-| [`pick-your-idea`](skill/pick-your-idea/SKILL.md) | Choosing or sanity-checking an idea. |
-| [`name-your-risks`](skill/name-your-risks/SKILL.md) | Writing invariants and ranking risks before architecture. |
-| [`phased-build`](skill/phased-build/SKILL.md) | Planning the build order so each phase proves something. |
-| [`adversarial-testing`](skill/adversarial-testing/SKILL.md) | Designing tests that deliberately break the system. |
-| [`adversarial-ai-testing`](skill/adversarial-ai-testing/SKILL.md) | The project has an LLM feature: RAG, generation, an agent. |
-| [`verification-checklist`](skill/verification-checklist/SKILL.md) | Before calling a phase or claim "done". |
-| [`honest-documentation`](skill/honest-documentation/SKILL.md) | Writing a README or engineering journal. |
-| [`case-study-and-resume`](skill/case-study-and-resume/SKILL.md) | Turning a finished project into a case study or resume bullets. |
-| [`research-paper-drafting`](skill/research-paper-drafting/SKILL.md) | Writing up research instead of a project. |
+| [`pick-your-idea`](plugin/skills/pick-your-idea/SKILL.md) | Choosing or sanity-checking an idea. |
+| [`name-your-risks`](plugin/skills/name-your-risks/SKILL.md) | Writing invariants and ranking risks before architecture. |
+| [`phased-build`](plugin/skills/phased-build/SKILL.md) | Planning the build order so each phase proves something. |
+| [`adversarial-testing`](plugin/skills/adversarial-testing/SKILL.md) | Designing tests that deliberately break the system. |
+| [`adversarial-ai-testing`](plugin/skills/adversarial-ai-testing/SKILL.md) | The project has an LLM feature: RAG, generation, an agent. |
+| [`verification-checklist`](plugin/skills/verification-checklist/SKILL.md) | Before calling a phase or claim "done". |
+| [`honest-documentation`](plugin/skills/honest-documentation/SKILL.md) | Writing a README or engineering journal. |
+| [`case-study-and-resume`](plugin/skills/case-study-and-resume/SKILL.md) | Turning a finished project into a case study or resume bullets. |
+| [`research-paper-drafting`](plugin/skills/research-paper-drafting/SKILL.md) | Writing up research instead of a project. |
 | **Before and after** | |
-| [`start-here`](skill/start-here/SKILL.md) | You're not sure which part you need. |
-| [`project-self-audit`](skill/project-self-audit/SKILL.md) | A project already exists and you want an honest gap check. |
-| [`defend-your-project`](skill/defend-your-project/SKILL.md) | An interview is coming and you want to rehearse the live questions. |
-| [`methodology-consistency-check`](skill/methodology-consistency-check/SKILL.md) | You're contributing to this repo and want to check nothing contradicts itself. |
+| [`start-here`](plugin/skills/start-here/SKILL.md) | You're not sure which part you need. |
+| [`project-self-audit`](plugin/skills/project-self-audit/SKILL.md) | A project already exists and you want an honest gap check. |
+| [`defend-your-project`](plugin/skills/defend-your-project/SKILL.md) | An interview is coming and you want to rehearse the live questions. |
+| [`methodology-consistency-check`](plugin/skills/methodology-consistency-check/SKILL.md) | You're contributing to this repo and want to check nothing contradicts itself. |
 
 ![](docs/assets/divider.svg)
 
@@ -209,9 +209,8 @@ Real material from real projects, annotated, in [`examples/`](examples/).
 ## What's in this repo
 
 ```
-.claude-plugin/  makes the repo installable as a Claude Code plugin
-skill/           15 Claude skills: the audit, the agent and one skill per step
-agent/           the pipeline packaged as a Claude Code subagent
+plugin/          what gets installed: 15 Claude skills and one subagent, nothing else
+.claude-plugin/  tells Claude Code where the plugin is
 built-projects/  OpsGate and Leaseward, built by fullproof-autopilot
 docs/            the methodology, one numbered file per step
 templates/       fillable risks, decisions, adversarial-test and case-study docs

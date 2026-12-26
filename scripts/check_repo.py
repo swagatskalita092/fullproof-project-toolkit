@@ -2,7 +2,7 @@
 """
 Repo consistency check for this repo (Fullproof Project Toolkit).
 
-Companion script to skill/methodology-consistency-check/SKILL.md - makes that
+Companion script to plugin/skills/methodology-consistency-check/SKILL.md - makes that
 skill's "every link resolves" and "terminology drift" checks runnable, not just
 prose. Exits non-zero (and prints what failed) on any real problem, so it can
 run in CI the same way this repo tells every portfolio project to have basic CI.
@@ -11,9 +11,11 @@ Checks:
   1. Every local markdown link ([text](path)) resolves to a real file.
   2. "known limitation" and "non-goal" aren't used interchangeably (they mean
      different things: an open gap vs. something never intended to be covered).
-  3. Every skill/*/SKILL.md has frontmatter with both `name` and `description`.
+  3. Every plugin/skills/*/SKILL.md has frontmatter with both `name` and `description`.
   4. The plugin version equals the newest version in CHANGELOG.md. Users only get
      an update when it changes.
+  5. The installed plugin stands alone: no link leaves the plugin folder, because
+     users get only that folder.
 """
 import glob
 import json
@@ -45,7 +47,7 @@ def check_links(root):
 
 def check_terminology(root):
     # Known-limitation and non-goal are defined as distinct concepts
-    # (docs/05, skill/portfolio-project-rigor section 5). Flag any file that
+    # (docs/05, plugin/skills/portfolio-project-rigor section 5). Flag any file that
     # explicitly conflates them ("known limitation" described as "never
     # intended to be covered", or "non-goal" described as "not yet fixed").
     problems = []
@@ -64,7 +66,7 @@ def check_terminology(root):
 
 def check_skill_frontmatter(root):
     missing = []
-    for f in glob.glob(os.path.join(root, "skill/*/SKILL.md")):
+    for f in glob.glob(os.path.join(root, "plugin/skills/*/SKILL.md")):
         with open(f, encoding="utf-8") as fh:
             content = fh.read()
         m = FRONTMATTER_RE.match(content)
@@ -81,7 +83,7 @@ def check_skill_frontmatter(root):
 
 def check_agent_frontmatter(root):
     missing = []
-    for f in glob.glob(os.path.join(root, "agent/*/AGENT.md")):
+    for f in glob.glob(os.path.join(root, "plugin/agents/*.md")):
         with open(f, encoding="utf-8") as fh:
             content = fh.read()
         m = FRONTMATTER_RE.match(content)
@@ -98,8 +100,22 @@ def check_agent_frontmatter(root):
     return missing
 
 
+def check_plugin_stands_alone(root):
+    plugin = os.path.realpath(os.path.join(root, "plugin"))
+    outside = []
+    for f in glob.glob(os.path.join(plugin, "**/*.md"), recursive=True):
+        with open(f, encoding="utf-8") as fh:
+            targets = LINK_RE.findall(fh.read())
+        for target in targets:
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            if not os.path.realpath(os.path.join(os.path.dirname(f), target)).startswith(plugin + os.sep):
+                outside.append((f, target))
+    return outside
+
+
 def check_plugin_version(root):
-    with open(os.path.join(root, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
+    with open(os.path.join(root, "plugin", ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
         plugin = json.load(fh)["version"]
     with open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8") as fh:
         released = re.search(r"^## \[(\d[^\]]*)\]", fh.read(), re.MULTILINE).group(1)
@@ -153,6 +169,15 @@ def main():
         print(f"[plugin-version] FAIL - plugin.json says {plugin}, CHANGELOG.md says {released}")
     else:
         print(f"[plugin-version] OK - {plugin}")
+
+    outside = check_plugin_stands_alone(root)
+    if outside:
+        ok = False
+        print(f"[plugin-links] FAIL - {len(outside)} link(s) leave the plugin folder:")
+        for f, t in outside:
+            print(f"  {f} -> {t}")
+    else:
+        print("[plugin-links] OK - the plugin folder stands alone")
 
     if not ok:
         print("\nREPO CHECK FAILED")

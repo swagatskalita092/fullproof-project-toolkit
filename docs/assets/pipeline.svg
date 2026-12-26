@@ -102,5 +102,5 @@
   <text class="cap s4" x="46" y="140">06 &#183; Verification checklist. Fresh clone, real infrastructure, a push confirmed against the remote, never a self-report.</text>
   <text class="cap s5" x="46" y="140">07 &#183; Case study and resume. Every real bug found gets written up: root cause, the fix, never softened.</text>
 
-  <text x="46" y="168" font-size="11px" fill="rgba(195,216,255,0.5)">Each step has a matching importable Claude skill &#183; skill/portfolio-project-rigor runs all of them at once.</text>
+  <text x="46" y="168" font-size="11px" fill="rgba(195,216,255,0.5)">Each step has a matching importable Claude skill &#183; plugin/skills/portfolio-project-rigor runs all of them at once.</text>
 </svg>

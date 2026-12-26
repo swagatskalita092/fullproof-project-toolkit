@@ -6,7 +6,7 @@ Run on **25 December 2026**. The self-audit used to check a project only against
 
 ## Setup
 
-- Two instructions: **old** (check against `RISKS.md`) and **new** (attack first, then the same check). The new text is the "attack the running project" part of [`project-self-audit`](../../skill/project-self-audit/SKILL.md), unchanged.
+- Two instructions: **old** (check against `RISKS.md`) and **new** (attack first, then the same check). The new text is the "attack the running project" part of [`project-self-audit`](../../plugin/skills/project-self-audit/SKILL.md), unchanged.
 - Three projects as they were before any fix: Leaseward 0.1, FlashBuy at `078a5f2`, and OpsGate.
 - Six fresh AI agents of the same model, one per project and instruction. Each had only the project folder, a database, and a limit of about 25 tool calls.
 - The list of known holes was written before the runs. A hole counts only if the report names it.

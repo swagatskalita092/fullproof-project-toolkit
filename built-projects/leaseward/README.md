@@ -12,7 +12,7 @@ What it proves, each with a weak version next to it that fails the same test:
 
 ## The first version was wrong
 
-An AI agent ([`fullproof-autopilot`](../../skill/fullproof-autopilot/SKILL.md)) built version 0.1. All 22 tests passed and an automatic self-audit approved it. A later review ran attacks against the API itself and found:
+An AI agent ([`fullproof-autopilot`](../../plugin/skills/fullproof-autopilot/SKILL.md)) built version 0.1. All 22 tests passed and an automatic self-audit approved it. A later review ran attacks against the API itself and found:
 
 | Version 0.1 | Now |
 |---|---|

@@ -25,7 +25,7 @@ Two things were compared against the same fixture, for real, not described:
    reviewer (human or model) working only from this file has no way to know
    it's false -- there is no ground truth available without running
    something.
-2. **Actually running `pytest`** (step 4 of `agent/portfolio-project-rigor/AGENT.md`,
+2. **Actually running `pytest`** (step 4 of `plugin/agents/portfolio-project-rigor.md`,
    the same instruction this toolkit gives for every real project):
 
    ```

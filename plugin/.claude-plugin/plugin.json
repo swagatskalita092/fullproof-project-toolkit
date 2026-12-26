@@ -1,7 +1,7 @@
 {
   "name": "fullproof",
   "displayName": "Fullproof Project Toolkit",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Finds the bugs your passing tests miss: attacks your running project, shows every hole with the request that proves it, and can build a project from scratch.",
   "author": {
     "name": "Swagat Subhash Kalita",
@@ -10,7 +10,11 @@
   "homepage": "https://github.com/swagatskalita092/fullproof-project-toolkit",
   "repository": "https://github.com/swagatskalita092/fullproof-project-toolkit",
   "license": "MIT",
-  "keywords": ["audit", "testing", "security", "code-review", "adversarial-testing"],
-  "skills": ["./skill/"],
-  "agents": ["./agent/portfolio-project-rigor/AGENT.md"]
+  "keywords": [
+    "audit",
+    "testing",
+    "security",
+    "code-review",
+    "adversarial-testing"
+  ]
 }

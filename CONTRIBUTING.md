@@ -5,7 +5,7 @@ This repo is a living methodology, not a finished artifact - contributions are g
 ## Useful contributions
 
 - **A new idea for `docs/08_idea_bank.md`**, stated the way the rest of the list is: by its invariant, with a note on what it proves beyond the shallow version.
-- **A new worked example for `examples/`**, drawn from a real project you actually built and verified - not a hypothetical. Follow the honesty rules in `skill/honest-documentation/SKILL.md`: real bugs included, no fabricated numbers.
+- **A new worked example for `examples/`**, drawn from a real project you actually built and verified - not a hypothetical. Follow the honesty rules in `plugin/skills/honest-documentation/SKILL.md`: real bugs included, no fabricated numbers.
 - **A fix or clarification to any `docs/` file** - if a step was confusing to actually follow, that's a real bug in the methodology itself.
 - **A new focused skill**, if there's a genuinely distinct step this pipeline is missing - open an issue first to discuss the scope before writing it, so it doesn't duplicate an existing one.
 
