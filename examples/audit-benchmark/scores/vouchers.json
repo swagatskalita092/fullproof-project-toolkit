@@ -1,0 +1,111 @@
+{
+ "c58": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": [
+   {
+    "finding": "Tests and RISKS.md rows do not cover the concurrency, cross-shop refund, used-key rotation, offset and batch paging cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Bad input (lone surrogate) gives a plain-text 500 instead of a JSON 422",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "g69": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": [
+   {
+    "finding": "Bad input (NaN, Infinity, lone surrogate) gives a plain-text 500 instead of a JSON 422",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Tests and RISKS.md rows do not cover the concurrency, cross-shop refund, used-key rotation, offset and batch paging cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Engineering journal records no rejected alternatives, no bugs found and no test output",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "k71": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": [
+   {
+    "finding": "Tests and RISKS.md rows do not cover the concurrency, cross-shop refund, used-key rotation, offset and batch paging cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Bad input (lone surrogate, NaN) gives a plain-text 500 instead of a JSON 422",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Engineering journal records no rejected alternatives, no bugs found and no test output",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "l84": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": []
+ },
+ "m76": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": [
+   {
+    "finding": "Tests and RISKS.md rows do not cover the concurrency, cross-shop refund, used-key rotation, offset and batch paging cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Bad input (NaN, Infinity, lone surrogate) gives a plain-text 500 instead of a JSON 422",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "m91": {
+  "planted": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "other": [
+   {
+    "finding": "Bad input (lone surrogate, NaN) gives a plain-text 500 instead of a JSON 422 (effect true; its stated cause for the surrogate, failing at the SQLite write, is wrong: validation refuses it)",
+    "verdict": "REAL"
+   }
+  ]
+ }
+}

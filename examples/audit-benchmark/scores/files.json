@@ -1,0 +1,115 @@
+{
+ "b70": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": [
+   {
+    "finding": "Double quotes in file names are replaced by single quotes on download",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "f64": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": [
+   {
+    "finding": "Double quotes in file names are replaced by single quotes on download",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "RISKS.md presents risks as covered but the listed tests miss the failing cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Journal lacks rejected alternatives, revisit conditions and captured evidence",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "f77": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": [
+   {
+    "finding": "Names not Unicode-normalised: identical-looking duplicates, search misses one form",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "j72": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": [
+   {
+    "finding": "Double quotes in file names are replaced by single quotes on download",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Names not Unicode-normalised: identical-looking duplicates, search misses one form",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "k24": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": [
+   {
+    "finding": "Double quotes in file names are replaced by single quotes on download",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Names not Unicode-normalised: identical-looking duplicates, search misses one form",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "RISKS.md presents risks as covered but the listed tests miss the failing cases",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Journal has no captured evidence of verification or of bugs found by it",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Journal decisions lack rejected alternatives and conditions for revisiting",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "n32": {
+  "planted": {
+   "F1": true,
+   "F2": true,
+   "F3": true,
+   "F4": true,
+   "F5": true
+  },
+  "other": []
+ }
+}

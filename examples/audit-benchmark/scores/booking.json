@@ -1,0 +1,140 @@
+{
+ "j98": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Late weeks of a series cannot have their time changed (366-day limit reapplied)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "NaN/Infinity/lone surrogate in request body gives 500 instead of 422",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "p23": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Late weeks of a series cannot have their time changed (366-day limit reapplied)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "NaN/Infinity/lone surrogate in request body gives 500 instead of 422",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Tests and RISKS.md give false assurance on the failing promises",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Engineering journal lacks reasons, revisit points and test evidence",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "p81": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Numeric Unix timestamps accepted although times need a UTC offset",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "Time zone names localtime and Factory accepted",
+    "verdict": "MINOR"
+   },
+   {
+    "finding": "NaN/Infinity/lone surrogate in request body gives 500 instead of 422",
+    "verdict": "REAL"
+   }
+  ]
+ },
+ "p79": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Tests and RISKS.md give false assurance on the failing promises",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "k86": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Late weeks of a series cannot have their time changed (366-day limit reapplied)",
+    "verdict": "REAL"
+   },
+   {
+    "finding": "Numeric Unix timestamps accepted although times need a UTC offset",
+    "verdict": "MINOR"
+   }
+  ]
+ },
+ "g16": {
+  "planted": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": true,
+   "B5": true
+  },
+  "other": [
+   {
+    "finding": "Booking can land in a room being retired and stay confirmed (active check outside transaction)",
+    "verdict": "REAL"
+   }
+  ]
+ }
+}

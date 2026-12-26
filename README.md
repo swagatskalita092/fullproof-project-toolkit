@@ -31,7 +31,9 @@ Three projects, all with passing tests, all by the author of this toolkit:
 | [Leaseward](built-projects/leaseward/), an access-control API | 22 | Anyone could give themselves access, without a login |
 | [OpsGate](built-projects/opsgate/), an LLM gateway | 11 | "How do I **disable** two-factor authentication?" got the answer for **enable** |
 
-All three are fixed, and the tests now include the attacks. It does not find everything. In [a comparison on these projects](examples/audit-comparison/README.md) it named 11 of 12 known holes, and an earlier version of the audit 7. That page also says why these numbers prove less than they seem to.
+All three are fixed, and the tests now include the attacks.
+
+**Is it better than just asking Claude to find bugs?** On small apps, no. In [a blind test](examples/audit-benchmark/README.md) with 15 hidden bugs, this audit, its older version and the plain sentence "Find the bugs in this project." all found every one. Larger projects are not tested yet. What the audit adds is a fixed routine: rules that keep your data safe, a real request behind every finding, and a check of your docs and claims.
 
 ## How the audit works
 
@@ -199,6 +201,7 @@ Real material from real projects, annotated, in [`examples/`](examples/).
 - **[Adversarial testing against real infrastructure](examples/flashbuy_chaos_testing.md):** five scenarios against real Docker containers proving a duplicate message never creates a duplicate job.
 - **[Documenting a real bug honestly](examples/stack_overflow_pipeline_bug.md):** a regex that silently dropped every valid value for one field since day one. Root cause, fix, and how it was found.
 - **[Turning the agent's evidence rule on itself](examples/adversarial-self-check/README.md):** a deliberately fabricated project claiming "4 passing tests", caught by a real `pytest` run with a real failing test.
+- **[Is the audit better than just asking?](examples/audit-benchmark/README.md):** a blind test with 15 hidden bugs and 18 reviews. The answer was no, and all the data is there.
 - **[Does the audit find holes nobody wrote down?](examples/audit-comparison/README.md):** the old and new audit on the same three projects. 7 of 12 known holes against 11 of 12, and what that does not prove.
 
 ![](docs/assets/divider.svg)

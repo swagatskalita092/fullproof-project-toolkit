@@ -4,6 +4,9 @@ All notable changes to this repo. Dates are when the change was committed.
 
 ## [Unreleased]
 
+### Added
+- `examples/audit-benchmark/`: a blind test with 15 hidden bugs. Both audit versions and the plain sentence "Find the bugs in this project." found all of them, so the audit shows no advantage on small apps. The README says so.
+
 ## [1.2.0] - 2026-12-25
 
 The audit is now the main thing: it attacks the running project instead of only checking the list of risks.

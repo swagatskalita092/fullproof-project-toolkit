@@ -1,5 +1,7 @@
 # Does the audit find holes that nobody wrote down?
 
+> **A fairer test came later.** With new apps and hidden bugs, the old audit, the new audit and a plain "Find the bugs" all found everything: [audit benchmark](../audit-benchmark/README.md). Read the numbers below with that in mind.
+
 Run on **25 December 2026**. The self-audit used to check a project only against its own `RISKS.md`. That is how Leaseward 0.1 was approved while anyone could grant themselves access: the risk was not on the list, so nobody looked. The audit now attacks the running project first. This compares the two instructions.
 
 ## Setup
